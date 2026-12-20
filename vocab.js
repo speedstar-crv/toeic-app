@@ -115,10 +115,24 @@ const VocabApp = {
     document.getElementById('grammar-exp').classList.add('hidden');
     AppState.currentExampleText = q.exEn;
 
-    let choices = [q.meaning];
-    let others = allWords.filter(w => w.word !== q.word).map(w => w.meaning);
-    others.sort(() => Math.random() - 0.5);
-    choices.push(...others.slice(0, 3));
+    // 正解を含む4つの日本語訳が重複しないように選ぶ。
+    const normalizeMeaning = meaning => String(meaning).trim().replace(/\s+/g, ' ');
+    const usedMeanings = new Set([normalizeMeaning(q.meaning)]);
+    const others = allWords.filter(w => w.word !== q.word && typeof w.meaning === 'string')
+      .map(w => w.meaning).sort(() => Math.random() - 0.5);
+    const choices = [q.meaning];
+    for (const meaning of others) {
+      const key = normalizeMeaning(meaning);
+      if (!key || usedMeanings.has(key)) continue;
+      usedMeanings.add(key);
+      choices.push(meaning);
+      if (choices.length === 4) break;
+    }
+    if (choices.length < 4) {
+      alert('異なる日本語訳が不足しているため、4択を作れません。');
+      backToHome();
+      return;
+    }
     choices.sort(() => Math.random() - 0.5);
 
     const container = document.getElementById('choices-container');
