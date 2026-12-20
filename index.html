@@ -372,7 +372,7 @@
   <h1>TOEIC 600点突破 学習アプリ</h1>
 
   <div id="data-error" class="error-banner">
-    ⚠️ データファイル（vocab_data.js / part5_data.js）またはロジックファイル（vocab.js / part5.js）が読み込めません。index.html と同じフォルダに配置してください。
+    ⚠️ データファイルまたはロジックファイルが読み込めません。index.html と同じフォルダに配置してください。
   </div>
 
   <div id="toast-msg" class="toast-msg"></div>
@@ -497,8 +497,12 @@
   </div>
 </div>
 
-<!-- データファイル -->
+<!-- 単語データファイル（100語ずつ分割・既存vocab_data.jsにも互換対応） -->
 <script src="vocab_data.js"></script>
+<script src="vocab_data_1.js"></script>
+<script src="vocab_data_2.js"></script>
+<script src="vocab_data_3.js"></script>
+<!-- Part 5 データファイル -->
 <script src="part5_data.js"></script>
 <!-- ロジックファイル（単語・Part5を分離） -->
 <script src="vocab.js"></script>
@@ -618,15 +622,19 @@ function backToHome() {
 
 function initApp() {
   if (
-    typeof wordDatabase === 'undefined' ||
-    typeof part5Database === 'undefined' ||
     typeof VocabApp === 'undefined' ||
-    typeof Part5App === 'undefined'
+    typeof Part5App === 'undefined' ||
+    typeof part5Database === 'undefined'
   ) {
     document.getElementById('data-error').style.display = 'block';
     return;
   }
-  document.getElementById('tab-vocab').textContent = `英単語テスト (${wordDatabase.length}語)`;
+  const allWords = VocabApp.getAllWords();
+  if (allWords.length === 0) {
+    document.getElementById('data-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('tab-vocab').textContent = `英単語テスト (${allWords.length}語)`;
   document.getElementById('tab-part5').textContent = `Part 5 文法 (${part5Database.length}問)`;
   updateSpeedUI();
   switchSection('vocab');

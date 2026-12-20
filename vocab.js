@@ -1,4 +1,5 @@
 // 英単語テスト専用ロジック（vocab.js）
+// 分割された単語データ（vocab_data_1.js / vocab_data_2.js / vocab_data_3.js および旧 vocab_data.js）を自動結合
 const VocabApp = {
   weakWords: JSON.parse(localStorage.getItem('toeic_weak_words') || '[]'),
   masteredWords: JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]'),
@@ -6,12 +7,34 @@ const VocabApp = {
   currentIndex: 0,
   score: 0,
 
+  getAllWords() {
+    const combined = [];
+    const seen = new Set();
+    const sources = [
+      typeof vocabData1 !== 'undefined' ? vocabData1 : [],
+      typeof vocabData2 !== 'undefined' ? vocabData2 : [],
+      typeof vocabData3 !== 'undefined' ? vocabData3 : [],
+      typeof wordDatabase !== 'undefined' ? wordDatabase : []
+    ];
+    for (const list of sources) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        if (item && item.word && !seen.has(item.word)) {
+          seen.add(item.word);
+          combined.push(item);
+        }
+      }
+    }
+    return combined;
+  },
+
   updateStats() {
-    document.getElementById('total-words').textContent = wordDatabase.length;
+    const allWords = this.getAllWords();
+    document.getElementById('total-words').textContent = allWords.length;
     document.getElementById('mastered-words').textContent = this.masteredWords.length;
     document.getElementById('weak-count').textContent = this.weakWords.length;
 
-    const unmasteredCount = wordDatabase.filter(w => !this.masteredWords.includes(w.word)).length;
+    const unmasteredCount = allWords.filter(w => !this.masteredWords.includes(w.word)).length;
     const unmasteredBtn = document.getElementById('vocab-unmastered-btn');
     if (unmasteredCount > 0) {
       unmasteredBtn.classList.remove('hidden');
@@ -31,17 +54,18 @@ const VocabApp = {
 
   start(mode) {
     AppState.activeSection = 'vocab';
+    const allWords = this.getAllWords();
     let pool = [];
     let badgeText = '単語・通常モード';
 
     if (mode === 'weak') {
-      pool = wordDatabase.filter(w => this.weakWords.includes(w.word));
+      pool = allWords.filter(w => this.weakWords.includes(w.word));
       badgeText = '単語・苦手復習';
     } else if (mode === 'unmastered') {
-      pool = wordDatabase.filter(w => !this.masteredWords.includes(w.word));
+      pool = allWords.filter(w => !this.masteredWords.includes(w.word));
       badgeText = '単語・未習得優先';
     } else {
-      pool = [...wordDatabase];
+      pool = [...allWords];
     }
 
     pool.sort(() => Math.random() - 0.5);
@@ -62,6 +86,7 @@ const VocabApp = {
   },
 
   renderQuestion() {
+    const allWords = this.getAllWords();
     const q = this.questions[this.currentIndex];
     document.getElementById('progress-text').textContent = `問題 ${this.currentIndex + 1} / ${this.questions.length}`;
     document.getElementById('word-pos').textContent = q.pos;
@@ -71,7 +96,7 @@ const VocabApp = {
     AppState.currentExampleText = q.exEn;
 
     let choices = [q.meaning];
-    let others = wordDatabase.filter(w => w.word !== q.word).map(w => w.meaning);
+    let others = allWords.filter(w => w.word !== q.word).map(w => w.meaning);
     others.sort(() => Math.random() - 0.5);
     choices.push(...others.slice(0, 3));
     choices.sort(() => Math.random() - 0.5);
