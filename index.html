@@ -115,6 +115,13 @@
     gap: 8px;
     margin-bottom: 2px;
   }
+  .p5-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
   .word {
     font-size: 1.75rem;
     font-weight: bold;
@@ -126,7 +133,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     padding: 10px 12px;
-    margin: 6px 0 10px 0;
+    margin: 0 0 10px 0;
     font-size: 0.95rem;
     line-height: 1.45;
     font-weight: 500;
@@ -153,6 +160,14 @@
     gap: 4px;
   }
   .audio-btn:hover { background: #dbeafe; }
+  .audio-btn.accent-audio {
+    background: #f0fdfa;
+    color: var(--accent-dark);
+    border-color: #99f6e4;
+  }
+  .audio-btn.accent-audio:hover {
+    background: #ccfbf1;
+  }
   .choices {
     display: flex;
     flex-direction: column;
@@ -441,7 +456,10 @@
 
     <!-- Part 5 問題表示エリア -->
     <div id="part5-question-area" class="hidden">
-      <div class="pos" id="p5-category">品詞（副詞）</div>
+      <div class="p5-header-row">
+        <span class="pos" id="p5-category">品詞（副詞）</span>
+        <button class="audio-btn accent-audio" onclick="speakPart5Prompt()">🔊 出題文を聞く</button>
+      </div>
       <div class="sentence-box" id="p5-sentence"></div>
     </div>
 
@@ -489,11 +507,22 @@ let weakP5 = JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]');
 let masteredP5 = JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]');
 let speechRate = parseFloat(localStorage.getItem('toeic_speech_rate') || '0.9');
 let currentExampleText = '';
+let speechPauseTimer = null;
 
 let activeSection = 'vocab';
 let currentQuestions = [];
 let currentIndex = 0;
 let score = 0;
+
+function stopSpeech() {
+  if (speechPauseTimer) {
+    clearTimeout(speechPauseTimer);
+    speechPauseTimer = null;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
 
 function showToast(msg) {
   const el = document.getElementById('toast-msg');
@@ -802,6 +831,7 @@ function startPart5Quiz(mode) {
 }
 
 function renderPart5Question() {
+  stopSpeech();
   const q = currentQuestions[currentIndex];
   document.getElementById('progress-text').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
   document.getElementById('p5-category').textContent = q.category;
@@ -855,7 +885,51 @@ function handlePart5Answer(selectedBtn, isCorrect, q) {
   speakText(cleanSentence);
 }
 
+// Part 5 の出題文（空欄あり）を、空欄箇所で0.5秒の間を空けて読み上げる
+function speakPart5Prompt() {
+  stopSpeech();
+  if (!('speechSynthesis' in window)) return;
+  const q = currentQuestions[currentIndex];
+  if (!q || !q.sentence) return;
+
+  const parts = q.sentence.split('-------');
+  if (parts.length < 2) {
+    speakText(q.sentence);
+    return;
+  }
+
+  const firstPart = parts[0].trim();
+  const secondPart = parts.slice(1).join(' ').trim();
+
+  const playSecondPart = () => {
+    if (!secondPart) return;
+    const uttr2 = new SpeechSynthesisUtterance(secondPart);
+    uttr2.lang = 'en-US';
+    uttr2.rate = speechRate;
+    window.speechSynthesis.speak(uttr2);
+  };
+
+  if (firstPart) {
+    const uttr1 = new SpeechSynthesisUtterance(firstPart);
+    uttr1.lang = 'en-US';
+    uttr1.rate = speechRate;
+    uttr1.onend = () => {
+      speechPauseTimer = setTimeout(() => {
+        speechPauseTimer = null;
+        playSecondPart();
+      }, 500);
+    };
+    window.speechSynthesis.speak(uttr1);
+  } else {
+    speechPauseTimer = setTimeout(() => {
+      speechPauseTimer = null;
+      playSecondPart();
+    }, 500);
+  }
+}
+
 function nextQuestion() {
+  stopSpeech();
   currentIndex++;
   if (currentIndex < currentQuestions.length) {
     if (activeSection === 'vocab') {
@@ -872,9 +946,7 @@ function nextQuestion() {
 }
 
 function quitQuizToHome() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
+  stopSpeech();
   backToHome();
 }
 
@@ -884,9 +956,9 @@ function backToHome() {
 }
 
 function speakText(text) {
+  stopSpeech();
   currentExampleText = text;
   if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
     const uttr = new SpeechSynthesisUtterance(text);
     uttr.lang = 'en-US';
     uttr.rate = speechRate;
