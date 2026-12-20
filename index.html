@@ -81,6 +81,28 @@
     margin-bottom: 8px;
     padding-bottom: 6px;
     border-bottom: 1px solid #e2e8f0;
+    gap: 6px;
+  }
+  .stats-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-quit {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-quit:hover {
+    background: #e2e8f0;
+    color: #1e293b;
   }
   .word-box {
     text-align: center;
@@ -401,7 +423,10 @@
   <!-- クイズ画面（共通） -->
   <div id="quiz-screen" class="hidden">
     <div class="stats">
-      <span id="progress-text">問題 1 / 10</span>
+      <div class="stats-left">
+        <button class="btn-quit" onclick="quitQuizToHome()" title="トップ画面に戻る">← 戻る</button>
+        <span id="progress-text">問題 1 / 10</span>
+      </div>
       <span id="mode-badge">通常モード</span>
     </div>
 
@@ -846,12 +871,20 @@ function nextQuestion() {
   }
 }
 
+function quitQuizToHome() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  backToHome();
+}
+
 function backToHome() {
   document.getElementById('tab-bar').classList.remove('hidden');
   switchSection(activeSection);
 }
 
 function speakText(text) {
+  currentExampleText = text;
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const uttr = new SpeechSynthesisUtterance(text);
