@@ -201,6 +201,9 @@
     cursor: pointer;
     margin-top: 10px;
   }
+  .btn-sub:hover {
+    background: #e2e8f0;
+  }
   .summary-box {
     background: #f1f5f9;
     padding: 14px;
@@ -209,6 +212,41 @@
     font-size: 0.9rem;
     line-height: 1.7;
   }
+  .backup-box {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .backup-title {
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: #64748b;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .backup-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-backup {
+    flex: 1;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .btn-backup:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
   .error-banner {
     background: #fee2e2;
     color: #991b1b;
@@ -216,6 +254,16 @@
     border-radius: 8px;
     font-size: 0.85rem;
     margin-bottom: 16px;
+    display: none;
+  }
+  .toast-msg {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-bottom: 12px;
     display: none;
   }
   .hidden { display: none; }
@@ -229,6 +277,8 @@
   <div id="data-error" class="error-banner">
     ⚠️ データファイル（vocab_data.js / part5_data.js）が読み込めません。index.html と同じフォルダに配置してください。
   </div>
+
+  <div id="toast-msg" class="toast-msg"></div>
 
   <!-- タブ切り替え -->
   <div id="tab-bar" class="tabs">
@@ -249,6 +299,16 @@
     <button class="btn-main" onclick="startVocabQuiz('all')">単語テストを始める（10問）</button>
     <button id="vocab-unmastered-btn" class="btn-sub" onclick="startVocabQuiz('unmastered')">未習得の単語から出題</button>
     <button id="vocab-review-btn" class="btn-sub hidden" onclick="startVocabQuiz('weak')">苦手単語だけ復習する</button>
+
+    <!-- 単語の正誤記録バックアップ -->
+    <div class="backup-box">
+      <div class="backup-title">💾 単語の正誤記録（vocab_progress.json）</div>
+      <div class="backup-btns">
+        <button class="btn-backup" onclick="exportVocabProgress()">記録を保存する</button>
+        <button class="btn-backup" onclick="document.getElementById('vocab-import-input').click()">記録を読み込む</button>
+      </div>
+      <input type="file" id="vocab-import-input" accept=".json" class="hidden" onchange="importVocabProgress(event)">
+    </div>
   </div>
 
   <!-- Part 5 スタート画面 -->
@@ -258,10 +318,22 @@
     </p>
     <div class="summary-box">
       <div>収録問題数: <strong id="total-p5">0</strong> 問</div>
+      <div>習得済み問題: <strong id="mastered-p5-count" style="color: var(--success);">0</strong> 問</div>
       <div>要復習（苦手）問題: <strong id="weak-p5-count" style="color: var(--danger);">0</strong> 問</div>
     </div>
-    <button class="btn-main btn-accent" onclick="startPart5Quiz(false)">Part 5 演習を始める（5問）</button>
-    <button id="p5-review-btn" class="btn-sub hidden" onclick="startPart5Quiz(true)">間違えた問題だけ復習する</button>
+    <button class="btn-main btn-accent" onclick="startPart5Quiz('all')">Part 5 演習を始める（5問）</button>
+    <button id="p5-unmastered-btn" class="btn-sub" onclick="startPart5Quiz('unmastered')">未習得の問題から出題</button>
+    <button id="p5-review-btn" class="btn-sub hidden" onclick="startPart5Quiz('weak')">間違えた問題だけ復習する</button>
+
+    <!-- 文法の正誤記録バックアップ -->
+    <div class="backup-box">
+      <div class="backup-title">💾 文法の正誤記録（part5_progress.json）</div>
+      <div class="backup-btns">
+        <button class="btn-backup" onclick="exportPart5Progress()">記録を保存する</button>
+        <button class="btn-backup" onclick="document.getElementById('part5-import-input').click()">記録を読み込む</button>
+      </div>
+      <input type="file" id="part5-import-input" accept=".json" class="hidden" onchange="importPart5Progress(event)">
+    </div>
   </div>
 
   <!-- クイズ画面（共通） -->
@@ -314,11 +386,21 @@
 let weakWords = JSON.parse(localStorage.getItem('toeic_weak_words') || '[]');
 let masteredWords = JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]');
 let weakP5 = JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]');
+let masteredP5 = JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]');
 
 let activeSection = 'vocab';
 let currentQuestions = [];
 let currentIndex = 0;
 let score = 0;
+
+function showToast(msg) {
+  const el = document.getElementById('toast-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => {
+    el.style.display = 'none';
+  }, 3500);
+}
 
 function initApp() {
   if (typeof wordDatabase === 'undefined' || typeof part5Database === 'undefined') {
@@ -374,7 +456,18 @@ function updateVocabStats() {
 
 function updatePart5Stats() {
   document.getElementById('total-p5').textContent = part5Database.length;
+  document.getElementById('mastered-p5-count').textContent = masteredP5.length;
   document.getElementById('weak-p5-count').textContent = weakP5.length;
+
+  const unmasteredP5Count = part5Database.filter(q => !masteredP5.includes(q.id)).length;
+  const unmasteredP5Btn = document.getElementById('p5-unmastered-btn');
+  if (unmasteredP5Count > 0) {
+    unmasteredP5Btn.classList.remove('hidden');
+    unmasteredP5Btn.textContent = `未習得の問題から出題（残り${unmasteredP5Count}問）`;
+  } else {
+    unmasteredP5Btn.classList.add('hidden');
+  }
+
   const btn = document.getElementById('p5-review-btn');
   if (weakP5.length > 0) {
     btn.classList.remove('hidden');
@@ -382,6 +475,95 @@ function updatePart5Stats() {
   } else {
     btn.classList.add('hidden');
   }
+}
+
+// ▼ 正誤記録の分割エクスポート（ダウンロード）機能
+function downloadJsonFile(dataObj, filename) {
+  const jsonStr = JSON.stringify(dataObj, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportVocabProgress() {
+  const payload = {
+    type: 'toeic_vocab_progress',
+    updatedAt: new Date().toISOString(),
+    masteredWords: masteredWords,
+    weakWords: weakWords
+  };
+  downloadJsonFile(payload, 'vocab_progress.json');
+  showToast('✅ 単語の正誤記録（vocab_progress.json）を保存しました');
+}
+
+function exportPart5Progress() {
+  const payload = {
+    type: 'toeic_part5_progress',
+    updatedAt: new Date().toISOString(),
+    masteredP5: masteredP5,
+    weakP5: weakP5
+  };
+  downloadJsonFile(payload, 'part5_progress.json');
+  showToast('✅ 文法の正誤記録（part5_progress.json）を保存しました');
+}
+
+// ▼ 正誤記録の分割インポート（読み込み）機能
+function importVocabProgress(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.type !== 'toeic_vocab_progress' || !Array.isArray(data.masteredWords) || !Array.isArray(data.weakWords)) {
+        alert('単語用の正誤記録ファイル（vocab_progress.json）を選択してください。');
+        return;
+      }
+      masteredWords = Array.from(new Set(data.masteredWords));
+      weakWords = Array.from(new Set(data.weakWords));
+      localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
+      localStorage.setItem('toeic_weak_words', JSON.stringify(weakWords));
+      updateVocabStats();
+      showToast(`✅ 単語記録を読み込みました（習得: ${masteredWords.length}語 / 苦手: ${weakWords.length}語）`);
+    } catch (err) {
+      alert('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。');
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importPart5Progress(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.type !== 'toeic_part5_progress' || !Array.isArray(data.weakP5)) {
+        alert('Part 5用の正誤記録ファイル（part5_progress.json）を選択してください。');
+        return;
+      }
+      masteredP5 = Array.isArray(data.masteredP5) ? Array.from(new Set(data.masteredP5)) : [];
+      weakP5 = Array.from(new Set(data.weakP5));
+      localStorage.setItem('toeic_mastered_p5', JSON.stringify(masteredP5));
+      localStorage.setItem('toeic_weak_p5', JSON.stringify(weakP5));
+      updatePart5Stats();
+      showToast(`✅ 文法記録を読み込みました（習得: ${masteredP5.length}問 / 苦手: ${weakP5.length}問）`);
+    } catch (err) {
+      alert('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。');
+    } finally {
+      event.target.value = '';
+    }
+  };
+  reader.readAsText(file);
 }
 
 function startVocabQuiz(mode) {
@@ -465,11 +647,21 @@ function handleVocabAnswer(selectedBtn, isCorrect, q) {
   document.getElementById('feedback-box').style.display = 'block';
 }
 
-function startPart5Quiz(reviewMode) {
+function startPart5Quiz(mode) {
   activeSection = 'part5';
-  let pool = reviewMode
-    ? part5Database.filter(q => weakP5.includes(q.id))
-    : [...part5Database];
+  let pool = [];
+  let badgeText = 'Part 5・文法演習';
+
+  if (mode === 'weak') {
+    pool = part5Database.filter(q => weakP5.includes(q.id));
+    badgeText = 'Part 5・苦手復習';
+  } else if (mode === 'unmastered') {
+    pool = part5Database.filter(q => !masteredP5.includes(q.id));
+    badgeText = 'Part 5・未習得優先';
+  } else {
+    pool = [...part5Database];
+  }
+
   pool.sort(() => Math.random() - 0.5);
   currentQuestions = pool.slice(0, 5);
   currentIndex = 0;
@@ -480,7 +672,7 @@ function startPart5Quiz(reviewMode) {
   document.getElementById('quiz-screen').classList.remove('hidden');
   document.getElementById('vocab-question-area').classList.add('hidden');
   document.getElementById('part5-question-area').classList.remove('hidden');
-  document.getElementById('mode-badge').textContent = reviewMode ? 'Part 5・苦手復習' : 'Part 5・文法演習';
+  document.getElementById('mode-badge').textContent = badgeText;
   document.getElementById('next-btn').className = 'btn-main btn-accent';
 
   renderPart5Question();
@@ -516,11 +708,13 @@ function handlePart5Answer(selectedBtn, isCorrect, q) {
   if (isCorrect) {
     score++;
     weakP5 = weakP5.filter(id => id !== q.id);
+    if (!masteredP5.includes(q.id)) masteredP5.push(q.id);
   } else {
     selectedBtn.classList.add('wrong');
     if (!weakP5.includes(q.id)) weakP5.push(q.id);
   }
   localStorage.setItem('toeic_weak_p5', JSON.stringify(weakP5));
+  localStorage.setItem('toeic_mastered_p5', JSON.stringify(masteredP5));
 
   const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
   document.getElementById('example-en').textContent = completedSentence;
