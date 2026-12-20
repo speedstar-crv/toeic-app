@@ -171,7 +171,28 @@
     line-height: 1.4;
     display: none;
   }
-  .example-en { font-weight: bold; margin-bottom: 2px; color: #0f172a; }
+  .example-en {
+    font-weight: bold;
+    margin-bottom: 3px;
+    color: #0f172a;
+    cursor: pointer;
+    padding: 4px 6px;
+    margin-left: -6px;
+    margin-right: -6px;
+    border-radius: 6px;
+    transition: background-color 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .example-en:hover, .example-en:active {
+    background-color: #e2e8f0;
+  }
+  .example-en-icon {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    color: var(--primary);
+  }
   .example-ja { color: #475569; font-size: 0.8rem; margin-bottom: 4px; }
   .grammar-exp {
     margin-top: 6px;
@@ -368,7 +389,10 @@
     <div class="choices" id="choices-container"></div>
 
     <div class="feedback" id="feedback-box">
-      <div class="example-en" id="example-en"></div>
+      <div class="example-en" id="example-en-row" title="タップして例文を読み上げ">
+        <span class="example-en-icon">🔊</span>
+        <span id="example-en"></span>
+      </div>
       <div class="example-ja" id="example-ja"></div>
       <div class="grammar-exp hidden" id="grammar-exp"></div>
       <button id="next-btn" class="btn-main" onclick="nextQuestion()">次の問題へ</button>
@@ -650,6 +674,7 @@ function handleVocabAnswer(selectedBtn, isCorrect, q) {
   localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
 
   document.getElementById('example-en').textContent = q.exEn;
+  document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
   document.getElementById('example-ja').textContent = q.exJa;
   document.getElementById('feedback-box').style.display = 'block';
 }
@@ -724,14 +749,16 @@ function handlePart5Answer(selectedBtn, isCorrect, q) {
   localStorage.setItem('toeic_mastered_p5', JSON.stringify(masteredP5));
 
   const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
+  const cleanSentence = q.sentence.replace('-------', q.answer);
   document.getElementById('example-en').textContent = completedSentence;
+  document.getElementById('example-en-row').onclick = () => speakText(cleanSentence);
   document.getElementById('example-ja').textContent = q.translation;
   const expBox = document.getElementById('grammar-exp');
   expBox.textContent = `💡 解説: ${q.explanation}`;
   expBox.classList.remove('hidden');
   document.getElementById('feedback-box').style.display = 'block';
 
-  speakText(q.sentence.replace('-------', q.answer));
+  speakText(cleanSentence);
 }
 
 function nextQuestion() {
