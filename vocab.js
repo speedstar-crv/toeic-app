@@ -112,6 +112,7 @@ const VocabApp = {
     document.getElementById('word-pos').textContent = q.pos;
     document.getElementById('word-text').textContent = q.word;
     document.getElementById('feedback-box').style.display = 'none';
+    document.getElementById('quiz-screen').classList.remove('answered');
     document.getElementById('grammar-exp').classList.add('hidden');
     AppState.currentExampleText = q.exEn;
 
@@ -171,6 +172,7 @@ const VocabApp = {
     document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
     document.getElementById('example-ja').textContent = q.exJa;
     document.getElementById('feedback-box').style.display = 'block';
+    document.getElementById('quiz-screen').classList.add('answered');
     updateSpeedUI();
   },
 

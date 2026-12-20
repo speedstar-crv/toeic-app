@@ -114,6 +114,7 @@ const Part5App = {
     document.getElementById('p5-category').textContent = q.category;
     document.getElementById('p5-sentence').textContent = q.sentence;
     document.getElementById('feedback-box').style.display = 'none';
+    document.getElementById('quiz-screen').classList.remove('answered');
     AppState.currentExampleText = q.sentence.replace('-------', q.answer);
 
     const container = document.getElementById('choices-container');
@@ -160,6 +161,7 @@ const Part5App = {
     expBox.textContent = `💡 解説: ${q.explanation}`;
     expBox.classList.remove('hidden');
     document.getElementById('feedback-box').style.display = 'block';
+    document.getElementById('quiz-screen').classList.add('answered');
     updateSpeedUI();
 
     speakText(cleanSentence);
