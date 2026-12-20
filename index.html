@@ -76,37 +76,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: #64748b;
     margin-bottom: 8px;
     padding-bottom: 6px;
     border-bottom: 1px solid #e2e8f0;
-    gap: 6px;
-  }
-  .speed-toggle-btn {
-    background: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 2px 9px;
-    font-size: 0.74rem;
-    font-weight: bold;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.15s;
-  }
-  .speed-toggle-btn:hover {
-    background: #e2e8f0;
-  }
-  .speed-toggle-btn.slow {
-    background: #fef3c7;
-    color: #92400e;
-    border-color: #fcd34d;
-  }
-  .speed-toggle-btn.fast {
-    background: #dbeafe;
-    color: #1e40af;
-    border-color: #93c5fd;
   }
   .word-box {
     text-align: center;
@@ -220,7 +194,38 @@
     font-size: 0.85rem;
     color: var(--primary);
   }
-  .example-ja { color: #475569; font-size: 0.8rem; margin-bottom: 4px; }
+  .example-ja { color: #475569; font-size: 0.8rem; margin-bottom: 6px; }
+  .feedback-speed-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    margin-top: 4px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.76rem;
+    color: #475569;
+  }
+  .speed-pills {
+    display: flex;
+    gap: 4px;
+  }
+  .speed-pill {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .speed-pill.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
   .grammar-exp {
     margin-top: 6px;
     padding-top: 6px;
@@ -266,37 +271,6 @@
     margin: 12px 0;
     font-size: 0.88rem;
     line-height: 1.6;
-  }
-  .speed-setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    padding: 8px 12px;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    font-size: 0.84rem;
-    color: #475569;
-  }
-  .speed-pills {
-    display: flex;
-    gap: 4px;
-  }
-  .speed-pill {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #475569;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .speed-pill.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
   }
   .backup-box {
     margin-top: 18px;
@@ -383,16 +357,6 @@
       <div>要復習（苦手）単語: <strong id="weak-count" style="color: var(--danger);">0</strong> 語</div>
     </div>
 
-    <!-- 読み上げ速度設定 -->
-    <div class="speed-setting-row">
-      <span>🔊 音声スピード</span>
-      <div class="speed-pills">
-        <button class="speed-pill" data-rate="0.7" onclick="setSpeechRate(0.7)">0.7x ゆっくり</button>
-        <button class="speed-pill" data-rate="0.9" onclick="setSpeechRate(0.9)">0.9x 標準</button>
-        <button class="speed-pill" data-rate="1.15" onclick="setSpeechRate(1.15)">1.15x 速め</button>
-      </div>
-    </div>
-
     <button class="btn-main" onclick="startVocabQuiz('all')">単語テストを始める（10問）</button>
     <button id="vocab-unmastered-btn" class="btn-sub" onclick="startVocabQuiz('unmastered')">未習得の単語から出題</button>
     <button id="vocab-review-btn" class="btn-sub hidden" onclick="startVocabQuiz('weak')">苦手単語だけ復習する</button>
@@ -419,16 +383,6 @@
       <div>要復習（苦手）問題: <strong id="weak-p5-count" style="color: var(--danger);">0</strong> 問</div>
     </div>
 
-    <!-- 読み上げ速度設定 -->
-    <div class="speed-setting-row">
-      <span>🔊 音声スピード</span>
-      <div class="speed-pills">
-        <button class="speed-pill" data-rate="0.7" onclick="setSpeechRate(0.7)">0.7x ゆっくり</button>
-        <button class="speed-pill" data-rate="0.9" onclick="setSpeechRate(0.9)">0.9x 標準</button>
-        <button class="speed-pill" data-rate="1.15" onclick="setSpeechRate(1.15)">1.15x 速め</button>
-      </div>
-    </div>
-
     <button class="btn-main btn-accent" onclick="startPart5Quiz('all')">Part 5 演習を始める（5問）</button>
     <button id="p5-unmastered-btn" class="btn-sub" onclick="startPart5Quiz('unmastered')">未習得の問題から出題</button>
     <button id="p5-review-btn" class="btn-sub hidden" onclick="startPart5Quiz('weak')">間違えた問題だけ復習する</button>
@@ -449,7 +403,6 @@
     <div class="stats">
       <span id="progress-text">問題 1 / 10</span>
       <span id="mode-badge">通常モード</span>
-      <button id="quiz-speed-btn" class="speed-toggle-btn" onclick="cycleSpeechRate()" title="タップで読み上げ速度を切り替え">速度: 0.9x</button>
     </div>
 
     <!-- 単語問題表示エリア -->
@@ -475,6 +428,14 @@
         <span id="example-en"></span>
       </div>
       <div class="example-ja" id="example-ja"></div>
+      <div class="feedback-speed-bar">
+        <span>読み上げ速度（タップで再生）:</span>
+        <div class="speed-pills">
+          <button class="speed-pill" data-rate="0.7" onclick="changeSpeedAndReplay(0.7)">0.7x 遅</button>
+          <button class="speed-pill" data-rate="0.9" onclick="changeSpeedAndReplay(0.9)">0.9x 標準</button>
+          <button class="speed-pill" data-rate="1.15" onclick="changeSpeedAndReplay(1.15)">1.15x 速</button>
+        </div>
+      </div>
       <div class="grammar-exp hidden" id="grammar-exp"></div>
       <button id="next-btn" class="btn-main" onclick="nextQuestion()">次の問題へ</button>
     </div>
@@ -502,7 +463,7 @@ let masteredWords = JSON.parse(localStorage.getItem('toeic_mastered_words') || '
 let weakP5 = JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]');
 let masteredP5 = JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]');
 let speechRate = parseFloat(localStorage.getItem('toeic_speech_rate') || '0.9');
-let lastSpokenText = '';
+let currentExampleText = '';
 
 let activeSection = 'vocab';
 let currentQuestions = [];
@@ -523,34 +484,14 @@ function updateSpeedUI() {
     const r = parseFloat(btn.dataset.rate);
     btn.classList.toggle('active', r === speechRate);
   });
-
-  const quizBtn = document.getElementById('quiz-speed-btn');
-  if (quizBtn) {
-    quizBtn.classList.remove('slow', 'fast');
-    if (speechRate === 0.7) {
-      quizBtn.textContent = '速度: 0.7x (遅)';
-      quizBtn.classList.add('slow');
-    } else if (speechRate === 1.15) {
-      quizBtn.textContent = '速度: 1.15x (速)';
-      quizBtn.classList.add('fast');
-    } else {
-      quizBtn.textContent = '速度: 0.9x (標準)';
-    }
-  }
 }
 
-function setSpeechRate(rate) {
+function changeSpeedAndReplay(rate) {
   speechRate = rate;
   localStorage.setItem('toeic_speech_rate', String(speechRate));
   updateSpeedUI();
-}
-
-function cycleSpeechRate() {
-  const rates = [0.7, 0.9, 1.15];
-  const nextIdx = (rates.indexOf(speechRate) + 1) % rates.length;
-  setSpeechRate(rates[nextIdx]);
-  if (lastSpokenText) {
-    speakText(lastSpokenText);
+  if (currentExampleText) {
+    speakText(currentExampleText);
   }
 }
 
@@ -720,14 +661,14 @@ function importPart5Progress(event) {
 function startVocabQuiz(mode) {
   activeSection = 'vocab';
   let pool = [];
-  let badgeText = '単語・通常';
+  let badgeText = '単語・通常モード';
 
   if (mode === 'weak') {
     pool = wordDatabase.filter(w => weakWords.includes(w.word));
-    badgeText = '単語・復習';
+    badgeText = '単語・苦手復習';
   } else if (mode === 'unmastered') {
     pool = wordDatabase.filter(w => !masteredWords.includes(w.word));
-    badgeText = '単語・未習得';
+    badgeText = '単語・未習得優先';
   } else {
     pool = [...wordDatabase];
   }
@@ -756,6 +697,7 @@ function renderVocabQuestion() {
   document.getElementById('word-text').textContent = q.word;
   document.getElementById('feedback-box').style.display = 'none';
   document.getElementById('grammar-exp').classList.add('hidden');
+  currentExampleText = q.exEn;
 
   let choices = [q.meaning];
   let others = wordDatabase.filter(w => w.word !== q.word).map(w => w.meaning);
@@ -794,24 +736,25 @@ function handleVocabAnswer(selectedBtn, isCorrect, q) {
   localStorage.setItem('toeic_weak_words', JSON.stringify(weakWords));
   localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
 
+  currentExampleText = q.exEn;
   document.getElementById('example-en').textContent = q.exEn;
   document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
   document.getElementById('example-ja').textContent = q.exJa;
   document.getElementById('feedback-box').style.display = 'block';
-  lastSpokenText = q.exEn;
+  updateSpeedUI();
 }
 
 function startPart5Quiz(mode) {
   activeSection = 'part5';
   let pool = [];
-  let badgeText = 'Part 5・演習';
+  let badgeText = 'Part 5・文法演習';
 
   if (mode === 'weak') {
     pool = part5Database.filter(q => weakP5.includes(q.id));
-    badgeText = 'Part 5・復習';
+    badgeText = 'Part 5・苦手復習';
   } else if (mode === 'unmastered') {
     pool = part5Database.filter(q => !masteredP5.includes(q.id));
-    badgeText = 'Part 5・未習得';
+    badgeText = 'Part 5・未習得優先';
   } else {
     pool = [...part5Database];
   }
@@ -839,7 +782,7 @@ function renderPart5Question() {
   document.getElementById('p5-category').textContent = q.category;
   document.getElementById('p5-sentence').textContent = q.sentence;
   document.getElementById('feedback-box').style.display = 'none';
-  lastSpokenText = q.sentence.replace('-------', q.answer);
+  currentExampleText = q.sentence.replace('-------', q.answer);
 
   const container = document.getElementById('choices-container');
   container.innerHTML = '';
@@ -874,6 +817,7 @@ function handlePart5Answer(selectedBtn, isCorrect, q) {
 
   const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
   const cleanSentence = q.sentence.replace('-------', q.answer);
+  currentExampleText = cleanSentence;
   document.getElementById('example-en').textContent = completedSentence;
   document.getElementById('example-en-row').onclick = () => speakText(cleanSentence);
   document.getElementById('example-ja').textContent = q.translation;
@@ -881,6 +825,7 @@ function handlePart5Answer(selectedBtn, isCorrect, q) {
   expBox.textContent = `💡 解説: ${q.explanation}`;
   expBox.classList.remove('hidden');
   document.getElementById('feedback-box').style.display = 'block';
+  updateSpeedUI();
 
   speakText(cleanSentence);
 }
@@ -907,7 +852,6 @@ function backToHome() {
 }
 
 function speakText(text) {
-  lastSpokenText = text;
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const uttr = new SpeechSynthesisUtterance(text);
