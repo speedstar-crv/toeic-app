@@ -1,5 +1,5 @@
 // Part 5 文法演習専用ロジック（part5.js）
-// 分割された文法データ（part5_data_1.js 〜 3.js および旧 part5_data.js）を自動結合
+// 分割された文法データ（part5_data_01.js 〜 _10.js）を自動結合
 const Part5App = {
   weakP5: JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]'),
   masteredP5: JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]'),
@@ -11,6 +11,16 @@ const Part5App = {
     const combined = [];
     const seen = new Set();
     const sources = [
+      typeof part5Data01 !== 'undefined' ? part5Data01 : [],
+      typeof part5Data02 !== 'undefined' ? part5Data02 : [],
+      typeof part5Data03 !== 'undefined' ? part5Data03 : [],
+      typeof part5Data04 !== 'undefined' ? part5Data04 : [],
+      typeof part5Data05 !== 'undefined' ? part5Data05 : [],
+      typeof part5Data06 !== 'undefined' ? part5Data06 : [],
+      typeof part5Data07 !== 'undefined' ? part5Data07 : [],
+      typeof part5Data08 !== 'undefined' ? part5Data08 : [],
+      typeof part5Data09 !== 'undefined' ? part5Data09 : [],
+      typeof part5Data10 !== 'undefined' ? part5Data10 : [],
       typeof part5Data1 !== 'undefined' ? part5Data1 : [],
       typeof part5Data2 !== 'undefined' ? part5Data2 : [],
       typeof part5Data3 !== 'undefined' ? part5Data3 : [],
@@ -58,7 +68,7 @@ const Part5App = {
     AppState.activeSection = 'part5';
     const allP5 = this.getAllQuestions();
     if (allP5.length === 0) {
-      alert('Part 5の文法データが読み込まれていません。part5_data.js または part5_data_1.js のファイル配置を確認してください。');
+      alert('Part 5の文法データが読み込まれていません。part5_data_01.js などのファイル配置を確認してください。');
       return;
     }
 

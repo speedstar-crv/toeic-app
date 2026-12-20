@@ -1,5 +1,5 @@
 // 英単語テスト専用ロジック（vocab.js）
-// 分割された単語データ（vocab_data_1.js 〜 5.js および旧 vocab_data.js）を自動結合
+// 分割された単語データ（vocab_data_01.js 〜 _10.js）を自動結合
 const VocabApp = {
   weakWords: JSON.parse(localStorage.getItem('toeic_weak_words') || '[]'),
   masteredWords: JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]'),
@@ -11,11 +11,19 @@ const VocabApp = {
     const combined = [];
     const seen = new Set();
     const sources = [
+      typeof vocabData01 !== 'undefined' ? vocabData01 : [],
+      typeof vocabData02 !== 'undefined' ? vocabData02 : [],
+      typeof vocabData03 !== 'undefined' ? vocabData03 : [],
+      typeof vocabData04 !== 'undefined' ? vocabData04 : [],
+      typeof vocabData05 !== 'undefined' ? vocabData05 : [],
+      typeof vocabData06 !== 'undefined' ? vocabData06 : [],
+      typeof vocabData07 !== 'undefined' ? vocabData07 : [],
+      typeof vocabData08 !== 'undefined' ? vocabData08 : [],
+      typeof vocabData09 !== 'undefined' ? vocabData09 : [],
+      typeof vocabData10 !== 'undefined' ? vocabData10 : [],
       typeof vocabData1 !== 'undefined' ? vocabData1 : [],
       typeof vocabData2 !== 'undefined' ? vocabData2 : [],
       typeof vocabData3 !== 'undefined' ? vocabData3 : [],
-      typeof vocabData4 !== 'undefined' ? vocabData4 : [],
-      typeof vocabData5 !== 'undefined' ? vocabData5 : [],
       typeof wordDatabase !== 'undefined' ? wordDatabase : []
     ];
     for (const list of sources) {
@@ -58,7 +66,7 @@ const VocabApp = {
     AppState.activeSection = 'vocab';
     const allWords = this.getAllWords();
     if (allWords.length === 0) {
-      alert('単語データが読み込まれていません。vocab_data_1.js などのファイル配置を確認してください。');
+      alert('単語データが読み込まれていません。vocab_data_01.js などのファイル配置を確認してください。');
       return;
     }
 
