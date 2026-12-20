@@ -372,7 +372,7 @@
   <h1>TOEIC 600点突破 学習アプリ</h1>
 
   <div id="data-error" class="error-banner">
-    ⚠️ データファイル（vocab_data.js / part5_data.js）が読み込めません。index.html と同じフォルダに配置してください。
+    ⚠️ データファイル（vocab_data.js / part5_data.js）またはロジックファイル（vocab.js / part5.js）が読み込めません。index.html と同じフォルダに配置してください。
   </div>
 
   <div id="toast-msg" class="toast-msg"></div>
@@ -394,18 +394,18 @@
       <div>要復習（苦手）単語: <strong id="weak-count" style="color: var(--danger);">0</strong> 語</div>
     </div>
 
-    <button class="btn-main" onclick="startVocabQuiz('all')">単語テストを始める（10問）</button>
-    <button id="vocab-unmastered-btn" class="btn-sub" onclick="startVocabQuiz('unmastered')">未習得の単語から出題</button>
-    <button id="vocab-review-btn" class="btn-sub hidden" onclick="startVocabQuiz('weak')">苦手単語だけ復習する</button>
+    <button class="btn-main" onclick="VocabApp.start('all')">単語テストを始める（10問）</button>
+    <button id="vocab-unmastered-btn" class="btn-sub" onclick="VocabApp.start('unmastered')">未習得の単語から出題</button>
+    <button id="vocab-review-btn" class="btn-sub hidden" onclick="VocabApp.start('weak')">苦手単語だけ復習する</button>
 
     <!-- 単語の正誤記録バックアップ -->
     <div class="backup-box">
       <div class="backup-title">💾 単語の正誤記録（vocab_progress.json）</div>
       <div class="backup-btns">
-        <button class="btn-backup" onclick="exportVocabProgress()">記録を保存する</button>
+        <button class="btn-backup" onclick="VocabApp.exportProgress()">記録を保存する</button>
         <button class="btn-backup" onclick="document.getElementById('vocab-import-input').click()">記録を読み込む</button>
       </div>
-      <input type="file" id="vocab-import-input" accept=".json" class="hidden" onchange="importVocabProgress(event)">
+      <input type="file" id="vocab-import-input" accept=".json" class="hidden" onchange="VocabApp.importProgress(event)">
     </div>
   </div>
 
@@ -420,18 +420,18 @@
       <div>要復習（苦手）問題: <strong id="weak-p5-count" style="color: var(--danger);">0</strong> 問</div>
     </div>
 
-    <button class="btn-main btn-accent" onclick="startPart5Quiz('all')">Part 5 演習を始める（5問）</button>
-    <button id="p5-unmastered-btn" class="btn-sub" onclick="startPart5Quiz('unmastered')">未習得の問題から出題</button>
-    <button id="p5-review-btn" class="btn-sub hidden" onclick="startPart5Quiz('weak')">間違えた問題だけ復習する</button>
+    <button class="btn-main btn-accent" onclick="Part5App.start('all')">Part 5 演習を始める（5問）</button>
+    <button id="p5-unmastered-btn" class="btn-sub" onclick="Part5App.start('unmastered')">未習得の問題から出題</button>
+    <button id="p5-review-btn" class="btn-sub hidden" onclick="Part5App.start('weak')">間違えた問題だけ復習する</button>
 
     <!-- 文法の正誤記録バックアップ -->
     <div class="backup-box">
       <div class="backup-title">💾 文法の正誤記録（part5_progress.json）</div>
       <div class="backup-btns">
-        <button class="btn-backup" onclick="exportPart5Progress()">記録を保存する</button>
+        <button class="btn-backup" onclick="Part5App.exportProgress()">記録を保存する</button>
         <button class="btn-backup" onclick="document.getElementById('part5-import-input').click()">記録を読み込む</button>
       </div>
-      <input type="file" id="part5-import-input" accept=".json" class="hidden" onchange="importPart5Progress(event)">
+      <input type="file" id="part5-import-input" accept=".json" class="hidden" onchange="Part5App.importProgress(event)">
     </div>
   </div>
 
@@ -449,7 +449,7 @@
     <div id="vocab-question-area" class="word-box">
       <div class="word-header-row">
         <span class="pos" id="word-pos">動詞</span>
-        <button class="audio-btn" onclick="speakText(currentQuestions[currentIndex].word)">🔊 発音</button>
+        <button class="audio-btn" onclick="VocabApp.speakWord()">🔊 発音</button>
       </div>
       <div class="word" id="word-text">confirm</div>
     </div>
@@ -458,7 +458,7 @@
     <div id="part5-question-area" class="hidden">
       <div class="p5-header-row">
         <span class="pos" id="p5-category">品詞（副詞）</span>
-        <button class="audio-btn accent-audio" onclick="speakPart5Prompt()">🔊 出題文を聞く</button>
+        <button class="audio-btn accent-audio" onclick="Part5App.speakPrompt()">🔊 出題文を聞く</button>
       </div>
       <div class="sentence-box" id="p5-sentence"></div>
     </div>
@@ -497,30 +497,55 @@
   </div>
 </div>
 
-<!-- 分割したデータファイルの読み込み -->
+<!-- データファイル -->
 <script src="vocab_data.js"></script>
 <script src="part5_data.js"></script>
+<!-- ロジックファイル（単語・Part5を分離） -->
+<script src="vocab.js"></script>
+<script src="part5.js"></script>
+<!-- 共通制御スクリプト -->
 <script>
-let weakWords = JSON.parse(localStorage.getItem('toeic_weak_words') || '[]');
-let masteredWords = JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]');
-let weakP5 = JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]');
-let masteredP5 = JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]');
-let speechRate = parseFloat(localStorage.getItem('toeic_speech_rate') || '0.9');
-let currentExampleText = '';
-let speechPauseTimer = null;
-
-let activeSection = 'vocab';
-let currentQuestions = [];
-let currentIndex = 0;
-let score = 0;
+const AppState = {
+  activeSection: 'vocab',
+  speechRate: parseFloat(localStorage.getItem('toeic_speech_rate') || '0.9'),
+  currentExampleText: '',
+  speechPauseTimer: null
+};
 
 function stopSpeech() {
-  if (speechPauseTimer) {
-    clearTimeout(speechPauseTimer);
-    speechPauseTimer = null;
+  if (AppState.speechPauseTimer) {
+    clearTimeout(AppState.speechPauseTimer);
+    AppState.speechPauseTimer = null;
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
+  }
+}
+
+function speakText(text) {
+  stopSpeech();
+  AppState.currentExampleText = text;
+  if ('speechSynthesis' in window) {
+    const uttr = new SpeechSynthesisUtterance(text);
+    uttr.lang = 'en-US';
+    uttr.rate = AppState.speechRate;
+    window.speechSynthesis.speak(uttr);
+  }
+}
+
+function updateSpeedUI() {
+  document.querySelectorAll('.speed-pill').forEach(btn => {
+    const r = parseFloat(btn.dataset.rate);
+    btn.classList.toggle('active', r === AppState.speechRate);
+  });
+}
+
+function changeSpeedAndReplay(rate) {
+  AppState.speechRate = rate;
+  localStorage.setItem('toeic_speech_rate', String(AppState.speechRate));
+  updateSpeedUI();
+  if (AppState.currentExampleText) {
+    speakText(AppState.currentExampleText);
   }
 }
 
@@ -531,98 +556,6 @@ function showToast(msg) {
   setTimeout(() => {
     el.style.display = 'none';
   }, 3500);
-}
-
-function updateSpeedUI() {
-  document.querySelectorAll('.speed-pill').forEach(btn => {
-    const r = parseFloat(btn.dataset.rate);
-    btn.classList.toggle('active', r === speechRate);
-  });
-}
-
-function changeSpeedAndReplay(rate) {
-  speechRate = rate;
-  localStorage.setItem('toeic_speech_rate', String(speechRate));
-  updateSpeedUI();
-  if (currentExampleText) {
-    speakText(currentExampleText);
-  }
-}
-
-function initApp() {
-  if (typeof wordDatabase === 'undefined' || typeof part5Database === 'undefined') {
-    document.getElementById('data-error').style.display = 'block';
-    return;
-  }
-  document.getElementById('tab-vocab').textContent = `英単語テスト (${wordDatabase.length}語)`;
-  document.getElementById('tab-part5').textContent = `Part 5 文法 (${part5Database.length}問)`;
-  updateSpeedUI();
-  switchSection('vocab');
-}
-
-function switchSection(section) {
-  activeSection = section;
-  document.getElementById('tab-vocab').classList.toggle('active', section === 'vocab');
-  document.getElementById('tab-part5').classList.toggle('active', section === 'part5');
-
-  document.getElementById('quiz-screen').classList.add('hidden');
-  document.getElementById('result-screen').classList.add('hidden');
-
-  if (section === 'vocab') {
-    document.getElementById('vocab-start-screen').classList.remove('hidden');
-    document.getElementById('part5-start-screen').classList.add('hidden');
-    updateVocabStats();
-  } else {
-    document.getElementById('vocab-start-screen').classList.add('hidden');
-    document.getElementById('part5-start-screen').classList.remove('hidden');
-    updatePart5Stats();
-  }
-}
-
-function updateVocabStats() {
-  document.getElementById('total-words').textContent = wordDatabase.length;
-  document.getElementById('mastered-words').textContent = masteredWords.length;
-  document.getElementById('weak-count').textContent = weakWords.length;
-
-  const unmasteredCount = wordDatabase.filter(w => !masteredWords.includes(w.word)).length;
-  const unmasteredBtn = document.getElementById('vocab-unmastered-btn');
-  if (unmasteredCount > 0) {
-    unmasteredBtn.classList.remove('hidden');
-    unmasteredBtn.textContent = `未習得の単語から出題（残り${unmasteredCount}語）`;
-  } else {
-    unmasteredBtn.classList.add('hidden');
-  }
-
-  const reviewBtn = document.getElementById('vocab-review-btn');
-  if (weakWords.length > 0) {
-    reviewBtn.classList.remove('hidden');
-    reviewBtn.textContent = `苦手単語だけ復習する（${weakWords.length}語）`;
-  } else {
-    reviewBtn.classList.add('hidden');
-  }
-}
-
-function updatePart5Stats() {
-  document.getElementById('total-p5').textContent = part5Database.length;
-  document.getElementById('mastered-p5-count').textContent = masteredP5.length;
-  document.getElementById('weak-p5-count').textContent = weakP5.length;
-
-  const unmasteredP5Count = part5Database.filter(q => !masteredP5.includes(q.id)).length;
-  const unmasteredP5Btn = document.getElementById('p5-unmastered-btn');
-  if (unmasteredP5Count > 0) {
-    unmasteredP5Btn.classList.remove('hidden');
-    unmasteredP5Btn.textContent = `未習得の問題から出題（残り${unmasteredP5Count}問）`;
-  } else {
-    unmasteredP5Btn.classList.add('hidden');
-  }
-
-  const btn = document.getElementById('p5-review-btn');
-  if (weakP5.length > 0) {
-    btn.classList.remove('hidden');
-    btn.textContent = `間違えた問題だけ復習する（${weakP5.length}問）`;
-  } else {
-    btn.classList.add('hidden');
-  }
 }
 
 function downloadJsonFile(dataObj, filename) {
@@ -638,311 +571,39 @@ function downloadJsonFile(dataObj, filename) {
   URL.revokeObjectURL(url);
 }
 
-function exportVocabProgress() {
-  const payload = {
-    type: 'toeic_vocab_progress',
-    updatedAt: new Date().toISOString(),
-    masteredWords: masteredWords,
-    weakWords: weakWords
-  };
-  downloadJsonFile(payload, 'vocab_progress.json');
-  showToast('✅ 単語の正誤記録（vocab_progress.json）を保存しました');
-}
+function switchSection(section) {
+  AppState.activeSection = section;
+  document.getElementById('tab-vocab').classList.toggle('active', section === 'vocab');
+  document.getElementById('tab-part5').classList.toggle('active', section === 'part5');
 
-function exportPart5Progress() {
-  const payload = {
-    type: 'toeic_part5_progress',
-    updatedAt: new Date().toISOString(),
-    masteredP5: masteredP5,
-    weakP5: weakP5
-  };
-  downloadJsonFile(payload, 'part5_progress.json');
-  showToast('✅ 文法の正誤記録（part5_progress.json）を保存しました');
-}
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
 
-function importVocabProgress(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.type !== 'toeic_vocab_progress' || !Array.isArray(data.masteredWords) || !Array.isArray(data.weakWords)) {
-        alert('単語用の正誤記録ファイル（vocab_progress.json）を選択してください。');
-        return;
-      }
-      masteredWords = Array.from(new Set(data.masteredWords));
-      weakWords = Array.from(new Set(data.weakWords));
-      localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
-      localStorage.setItem('toeic_weak_words', JSON.stringify(weakWords));
-      updateVocabStats();
-      showToast(`✅ 単語記録を読み込みました（習得: ${masteredWords.length}語 / 苦手: ${weakWords.length}語）`);
-    } catch (err) {
-      alert('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。');
-    } finally {
-      event.target.value = '';
-    }
-  };
-  reader.readAsText(file);
-}
-
-function importPart5Progress(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.type !== 'toeic_part5_progress' || !Array.isArray(data.weakP5)) {
-        alert('Part 5用の正誤記録ファイル（part5_progress.json）を選択してください。');
-        return;
-      }
-      masteredP5 = Array.isArray(data.masteredP5) ? Array.from(new Set(data.masteredP5)) : [];
-      weakP5 = Array.from(new Set(data.weakP5));
-      localStorage.setItem('toeic_mastered_p5', JSON.stringify(masteredP5));
-      localStorage.setItem('toeic_weak_p5', JSON.stringify(weakP5));
-      updatePart5Stats();
-      showToast(`✅ 文法記録を読み込みました（習得: ${masteredP5.length}問 / 苦手: ${weakP5.length}問）`);
-    } catch (err) {
-      alert('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。');
-    } finally {
-      event.target.value = '';
-    }
-  };
-  reader.readAsText(file);
-}
-
-function startVocabQuiz(mode) {
-  activeSection = 'vocab';
-  let pool = [];
-  let badgeText = '単語・通常モード';
-
-  if (mode === 'weak') {
-    pool = wordDatabase.filter(w => weakWords.includes(w.word));
-    badgeText = '単語・苦手復習';
-  } else if (mode === 'unmastered') {
-    pool = wordDatabase.filter(w => !masteredWords.includes(w.word));
-    badgeText = '単語・未習得優先';
+  if (section === 'vocab') {
+    document.getElementById('vocab-start-screen').classList.remove('hidden');
+    document.getElementById('part5-start-screen').classList.add('hidden');
+    VocabApp.updateStats();
   } else {
-    pool = [...wordDatabase];
-  }
-
-  pool.sort(() => Math.random() - 0.5);
-  currentQuestions = pool.slice(0, 10);
-  currentIndex = 0;
-  score = 0;
-
-  document.getElementById('tab-bar').classList.add('hidden');
-  document.getElementById('vocab-start-screen').classList.add('hidden');
-  document.getElementById('quiz-screen').classList.remove('hidden');
-  document.getElementById('vocab-question-area').classList.remove('hidden');
-  document.getElementById('part5-question-area').classList.add('hidden');
-  document.getElementById('mode-badge').textContent = badgeText;
-  document.getElementById('next-btn').className = 'btn-main';
-  updateSpeedUI();
-
-  renderVocabQuestion();
-}
-
-function renderVocabQuestion() {
-  const q = currentQuestions[currentIndex];
-  document.getElementById('progress-text').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
-  document.getElementById('word-pos').textContent = q.pos;
-  document.getElementById('word-text').textContent = q.word;
-  document.getElementById('feedback-box').style.display = 'none';
-  document.getElementById('grammar-exp').classList.add('hidden');
-  currentExampleText = q.exEn;
-
-  let choices = [q.meaning];
-  let others = wordDatabase.filter(w => w.word !== q.word).map(w => w.meaning);
-  others.sort(() => Math.random() - 0.5);
-  choices.push(...others.slice(0, 3));
-  choices.sort(() => Math.random() - 0.5);
-
-  const container = document.getElementById('choices-container');
-  container.innerHTML = '';
-  choices.forEach(choice => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.textContent = choice;
-    btn.onclick = () => handleVocabAnswer(btn, choice === q.meaning, q);
-    container.appendChild(btn);
-  });
-
-  speakText(q.word);
-}
-
-function handleVocabAnswer(selectedBtn, isCorrect, q) {
-  const buttons = document.querySelectorAll('.choice-btn');
-  buttons.forEach(btn => {
-    btn.disabled = true;
-    if (btn.textContent === q.meaning) btn.classList.add('correct');
-  });
-
-  if (isCorrect) {
-    score++;
-    weakWords = weakWords.filter(w => w !== q.word);
-    if (!masteredWords.includes(q.word)) masteredWords.push(q.word);
-  } else {
-    selectedBtn.classList.add('wrong');
-    if (!weakWords.includes(q.word)) weakWords.push(q.word);
-  }
-  localStorage.setItem('toeic_weak_words', JSON.stringify(weakWords));
-  localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
-
-  currentExampleText = q.exEn;
-  document.getElementById('example-en').textContent = q.exEn;
-  document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
-  document.getElementById('example-ja').textContent = q.exJa;
-  document.getElementById('feedback-box').style.display = 'block';
-  updateSpeedUI();
-}
-
-function startPart5Quiz(mode) {
-  activeSection = 'part5';
-  let pool = [];
-  let badgeText = 'Part 5・文法演習';
-
-  if (mode === 'weak') {
-    pool = part5Database.filter(q => weakP5.includes(q.id));
-    badgeText = 'Part 5・苦手復習';
-  } else if (mode === 'unmastered') {
-    pool = part5Database.filter(q => !masteredP5.includes(q.id));
-    badgeText = 'Part 5・未習得優先';
-  } else {
-    pool = [...part5Database];
-  }
-
-  pool.sort(() => Math.random() - 0.5);
-  currentQuestions = pool.slice(0, 5);
-  currentIndex = 0;
-  score = 0;
-
-  document.getElementById('tab-bar').classList.add('hidden');
-  document.getElementById('part5-start-screen').classList.add('hidden');
-  document.getElementById('quiz-screen').classList.remove('hidden');
-  document.getElementById('vocab-question-area').classList.add('hidden');
-  document.getElementById('part5-question-area').classList.remove('hidden');
-  document.getElementById('mode-badge').textContent = badgeText;
-  document.getElementById('next-btn').className = 'btn-main btn-accent';
-  updateSpeedUI();
-
-  renderPart5Question();
-}
-
-function renderPart5Question() {
-  stopSpeech();
-  const q = currentQuestions[currentIndex];
-  document.getElementById('progress-text').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
-  document.getElementById('p5-category').textContent = q.category;
-  document.getElementById('p5-sentence').textContent = q.sentence;
-  document.getElementById('feedback-box').style.display = 'none';
-  currentExampleText = q.sentence.replace('-------', q.answer);
-
-  const container = document.getElementById('choices-container');
-  container.innerHTML = '';
-  const labels = ['(A)', '(B)', '(C)', '(D)'];
-  q.choices.forEach((choice, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.textContent = `${labels[idx]} ${choice}`;
-    btn.dataset.val = choice;
-    btn.onclick = () => handlePart5Answer(btn, choice === q.answer, q);
-    container.appendChild(btn);
-  });
-}
-
-function handlePart5Answer(selectedBtn, isCorrect, q) {
-  const buttons = document.querySelectorAll('.choice-btn');
-  buttons.forEach(btn => {
-    btn.disabled = true;
-    if (btn.dataset.val === q.answer) btn.classList.add('correct');
-  });
-
-  if (isCorrect) {
-    score++;
-    weakP5 = weakP5.filter(id => id !== q.id);
-    if (!masteredP5.includes(q.id)) masteredP5.push(q.id);
-  } else {
-    selectedBtn.classList.add('wrong');
-    if (!weakP5.includes(q.id)) weakP5.push(q.id);
-  }
-  localStorage.setItem('toeic_weak_p5', JSON.stringify(weakP5));
-  localStorage.setItem('toeic_mastered_p5', JSON.stringify(masteredP5));
-
-  const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
-  const cleanSentence = q.sentence.replace('-------', q.answer);
-  currentExampleText = cleanSentence;
-  document.getElementById('example-en').textContent = completedSentence;
-  document.getElementById('example-en-row').onclick = () => speakText(cleanSentence);
-  document.getElementById('example-ja').textContent = q.translation;
-  const expBox = document.getElementById('grammar-exp');
-  expBox.textContent = `💡 解説: ${q.explanation}`;
-  expBox.classList.remove('hidden');
-  document.getElementById('feedback-box').style.display = 'block';
-  updateSpeedUI();
-
-  speakText(cleanSentence);
-}
-
-// Part 5 の出題文（空欄あり）を、空欄箇所で0.5秒の間を空けて読み上げる
-function speakPart5Prompt() {
-  stopSpeech();
-  if (!('speechSynthesis' in window)) return;
-  const q = currentQuestions[currentIndex];
-  if (!q || !q.sentence) return;
-
-  const parts = q.sentence.split('-------');
-  if (parts.length < 2) {
-    speakText(q.sentence);
-    return;
-  }
-
-  const firstPart = parts[0].trim();
-  const secondPart = parts.slice(1).join(' ').trim();
-
-  const playSecondPart = () => {
-    if (!secondPart) return;
-    const uttr2 = new SpeechSynthesisUtterance(secondPart);
-    uttr2.lang = 'en-US';
-    uttr2.rate = speechRate;
-    window.speechSynthesis.speak(uttr2);
-  };
-
-  if (firstPart) {
-    const uttr1 = new SpeechSynthesisUtterance(firstPart);
-    uttr1.lang = 'en-US';
-    uttr1.rate = speechRate;
-    uttr1.onend = () => {
-      speechPauseTimer = setTimeout(() => {
-        speechPauseTimer = null;
-        playSecondPart();
-      }, 500);
-    };
-    window.speechSynthesis.speak(uttr1);
-  } else {
-    speechPauseTimer = setTimeout(() => {
-      speechPauseTimer = null;
-      playSecondPart();
-    }, 500);
+    document.getElementById('vocab-start-screen').classList.add('hidden');
+    document.getElementById('part5-start-screen').classList.remove('hidden');
+    Part5App.updateStats();
   }
 }
 
 function nextQuestion() {
   stopSpeech();
-  currentIndex++;
-  if (currentIndex < currentQuestions.length) {
-    if (activeSection === 'vocab') {
-      renderVocabQuestion();
-    } else {
-      renderPart5Question();
-    }
+  if (AppState.activeSection === 'vocab') {
+    VocabApp.next();
   } else {
-    document.getElementById('quiz-screen').classList.add('hidden');
-    document.getElementById('result-screen').classList.remove('hidden');
-    document.getElementById('score-text').textContent = score;
-    document.getElementById('total-q-text').textContent = currentQuestions.length;
+    Part5App.next();
   }
+}
+
+function showResultScreen(score, total) {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.remove('hidden');
+  document.getElementById('score-text').textContent = score;
+  document.getElementById('total-q-text').textContent = total;
 }
 
 function quitQuizToHome() {
@@ -952,18 +613,23 @@ function quitQuizToHome() {
 
 function backToHome() {
   document.getElementById('tab-bar').classList.remove('hidden');
-  switchSection(activeSection);
+  switchSection(AppState.activeSection);
 }
 
-function speakText(text) {
-  stopSpeech();
-  currentExampleText = text;
-  if ('speechSynthesis' in window) {
-    const uttr = new SpeechSynthesisUtterance(text);
-    uttr.lang = 'en-US';
-    uttr.rate = speechRate;
-    window.speechSynthesis.speak(uttr);
+function initApp() {
+  if (
+    typeof wordDatabase === 'undefined' ||
+    typeof part5Database === 'undefined' ||
+    typeof VocabApp === 'undefined' ||
+    typeof Part5App === 'undefined'
+  ) {
+    document.getElementById('data-error').style.display = 'block';
+    return;
   }
+  document.getElementById('tab-vocab').textContent = `英単語テスト (${wordDatabase.length}語)`;
+  document.getElementById('tab-part5').textContent = `Part 5 文法 (${part5Database.length}問)`;
+  updateSpeedUI();
+  switchSection('vocab');
 }
 
 initApp();

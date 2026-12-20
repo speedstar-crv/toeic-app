@@ -1,0 +1,168 @@
+// 英単語テスト専用ロジック（vocab.js）
+const VocabApp = {
+  weakWords: JSON.parse(localStorage.getItem('toeic_weak_words') || '[]'),
+  masteredWords: JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]'),
+  questions: [],
+  currentIndex: 0,
+  score: 0,
+
+  updateStats() {
+    document.getElementById('total-words').textContent = wordDatabase.length;
+    document.getElementById('mastered-words').textContent = this.masteredWords.length;
+    document.getElementById('weak-count').textContent = this.weakWords.length;
+
+    const unmasteredCount = wordDatabase.filter(w => !this.masteredWords.includes(w.word)).length;
+    const unmasteredBtn = document.getElementById('vocab-unmastered-btn');
+    if (unmasteredCount > 0) {
+      unmasteredBtn.classList.remove('hidden');
+      unmasteredBtn.textContent = `未習得の単語から出題（残り${unmasteredCount}語）`;
+    } else {
+      unmasteredBtn.classList.add('hidden');
+    }
+
+    const reviewBtn = document.getElementById('vocab-review-btn');
+    if (this.weakWords.length > 0) {
+      reviewBtn.classList.remove('hidden');
+      reviewBtn.textContent = `苦手単語だけ復習する（${this.weakWords.length}語）`;
+    } else {
+      reviewBtn.classList.add('hidden');
+    }
+  },
+
+  start(mode) {
+    AppState.activeSection = 'vocab';
+    let pool = [];
+    let badgeText = '単語・通常モード';
+
+    if (mode === 'weak') {
+      pool = wordDatabase.filter(w => this.weakWords.includes(w.word));
+      badgeText = '単語・苦手復習';
+    } else if (mode === 'unmastered') {
+      pool = wordDatabase.filter(w => !this.masteredWords.includes(w.word));
+      badgeText = '単語・未習得優先';
+    } else {
+      pool = [...wordDatabase];
+    }
+
+    pool.sort(() => Math.random() - 0.5);
+    this.questions = pool.slice(0, 10);
+    this.currentIndex = 0;
+    this.score = 0;
+
+    document.getElementById('tab-bar').classList.add('hidden');
+    document.getElementById('vocab-start-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    document.getElementById('vocab-question-area').classList.remove('hidden');
+    document.getElementById('part5-question-area').classList.add('hidden');
+    document.getElementById('mode-badge').textContent = badgeText;
+    document.getElementById('next-btn').className = 'btn-main';
+    updateSpeedUI();
+
+    this.renderQuestion();
+  },
+
+  renderQuestion() {
+    const q = this.questions[this.currentIndex];
+    document.getElementById('progress-text').textContent = `問題 ${this.currentIndex + 1} / ${this.questions.length}`;
+    document.getElementById('word-pos').textContent = q.pos;
+    document.getElementById('word-text').textContent = q.word;
+    document.getElementById('feedback-box').style.display = 'none';
+    document.getElementById('grammar-exp').classList.add('hidden');
+    AppState.currentExampleText = q.exEn;
+
+    let choices = [q.meaning];
+    let others = wordDatabase.filter(w => w.word !== q.word).map(w => w.meaning);
+    others.sort(() => Math.random() - 0.5);
+    choices.push(...others.slice(0, 3));
+    choices.sort(() => Math.random() - 0.5);
+
+    const container = document.getElementById('choices-container');
+    container.innerHTML = '';
+    choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = choice;
+      btn.onclick = () => this.handleAnswer(btn, choice === q.meaning, q);
+      container.appendChild(btn);
+    });
+
+    speakText(q.word);
+  },
+
+  handleAnswer(selectedBtn, isCorrect, q) {
+    const buttons = document.querySelectorAll('.choice-btn');
+    buttons.forEach(btn => {
+      btn.disabled = true;
+      if (btn.textContent === q.meaning) btn.classList.add('correct');
+    });
+
+    if (isCorrect) {
+      this.score++;
+      this.weakWords = this.weakWords.filter(w => w !== q.word);
+      if (!this.masteredWords.includes(q.word)) this.masteredWords.push(q.word);
+    } else {
+      selectedBtn.classList.add('wrong');
+      if (!this.weakWords.includes(q.word)) this.weakWords.push(q.word);
+    }
+    localStorage.setItem('toeic_weak_words', JSON.stringify(this.weakWords));
+    localStorage.setItem('toeic_mastered_words', JSON.stringify(this.masteredWords));
+
+    AppState.currentExampleText = q.exEn;
+    document.getElementById('example-en').textContent = q.exEn;
+    document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
+    document.getElementById('example-ja').textContent = q.exJa;
+    document.getElementById('feedback-box').style.display = 'block';
+    updateSpeedUI();
+  },
+
+  next() {
+    this.currentIndex++;
+    if (this.currentIndex < this.questions.length) {
+      this.renderQuestion();
+    } else {
+      showResultScreen(this.score, this.questions.length);
+    }
+  },
+
+  speakWord() {
+    const q = this.questions[this.currentIndex];
+    if (q) speakText(q.word);
+  },
+
+  exportProgress() {
+    const payload = {
+      type: 'toeic_vocab_progress',
+      updatedAt: new Date().toISOString(),
+      masteredWords: this.masteredWords,
+      weakWords: this.weakWords
+    };
+    downloadJsonFile(payload, 'vocab_progress.json');
+    showToast('✅ 単語の正誤記録（vocab_progress.json）を保存しました');
+  },
+
+  importProgress(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.type !== 'toeic_vocab_progress' || !Array.isArray(data.masteredWords) || !Array.isArray(data.weakWords)) {
+          alert('単語用の正誤記録ファイル（vocab_progress.json）を選択してください。');
+          return;
+        }
+        this.masteredWords = Array.from(new Set(data.masteredWords));
+        this.weakWords = Array.from(new Set(data.weakWords));
+        localStorage.setItem('toeic_mastered_words', JSON.stringify(this.masteredWords));
+        localStorage.setItem('toeic_weak_words', JSON.stringify(this.weakWords));
+        this.updateStats();
+        showToast(`✅ 単語記録を読み込みました（習得: ${this.masteredWords.length}語 / 苦手: ${this.weakWords.length}語）`);
+      } catch (err) {
+        alert('ファイルの読み込みに失敗しました。正しいJSONファイルか確認してください。');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+};
