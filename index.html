@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC 600点突破 学習アプリ</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #0d9488;
+    --accent-dark: #0f766e;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+  .container {
+    background: var(--card);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  h1 {
+    font-size: 1.25rem;
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 16px;
+    color: var(--primary);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: transparent;
+    color: #64748b;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .tab-btn.active.part5-tab {
+    color: var(--accent);
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .word-box {
+    text-align: center;
+    margin: 20px 0;
+  }
+  .word {
+    font-size: 2.1rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .sentence-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    font-weight: 500;
+    color: #0f172a;
+  }
+  .pos {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .audio-btn {
+    background: #eff6ff;
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .audio-btn:hover { background: #dbeafe; }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #f8fafc;
+  }
+  .choice-btn.correct {
+    border-color: var(--success);
+    background: #dcfce7;
+    color: #14532d;
+    font-weight: bold;
+  }
+  .choice-btn.wrong {
+    border-color: var(--danger);
+    background: #fee2e2;
+    color: #7f1d1d;
+  }
+  .feedback {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .example-en { font-weight: bold; margin-bottom: 4px; color: #0f172a; }
+  .example-ja { color: #475569; font-size: 0.85rem; margin-bottom: 6px; }
+  .grammar-exp {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    color: #1e293b;
+    font-size: 0.88rem;
+  }
+  .btn-main {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  .btn-main:hover { background: var(--primary-dark); }
+  .btn-accent {
+    background: var(--accent);
+  }
+  .btn-accent:hover { background: var(--accent-dark); }
+  .btn-sub {
+    width: 100%;
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .summary-box {
+    background: #f1f5f9;
+    padding: 14px;
+    border-radius: 10px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .error-banner {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>TOEIC 600点突破 学習アプリ</h1>
+
+  <div id="data-error" class="error-banner">
+    ⚠️ データファイル（vocab_data.js / part5_data.js）が読み込めません。index.html と同じフォルダに配置してください。
+  </div>
+
+  <!-- タブ切り替え -->
+  <div id="tab-bar" class="tabs">
+    <button id="tab-vocab" class="tab-btn active" onclick="switchSection('vocab')">英単語テスト</button>
+    <button id="tab-part5" class="tab-btn part5-tab" onclick="switchSection('part5')">Part 5 文法</button>
+  </div>
+
+  <!-- 単語スタート画面 -->
+  <div id="vocab-start-screen">
+    <p style="font-size: 0.92rem; line-height: 1.6; color: #475569; margin-top: 0;">
+      1セット10問の4択テストです。発音を聞きながら、1秒以内に意味が浮かぶまで反復しましょう。
+    </p>
+    <div class="summary-box">
+      <div>登録単語数: <strong id="total-words">0</strong> 語</div>
+      <div>習得済み単語: <strong id="mastered-words" style="color: var(--success);">0</strong> 語</div>
+      <div>要復習（苦手）単語: <strong id="weak-count" style="color: var(--danger);">0</strong> 語</div>
+    </div>
+    <button class="btn-main" onclick="startVocabQuiz('all')">単語テストを始める（10問）</button>
+    <button id="vocab-unmastered-btn" class="btn-sub" onclick="startVocabQuiz('unmastered')">未習得の単語から出題</button>
+    <button id="vocab-review-btn" class="btn-sub hidden" onclick="startVocabQuiz('weak')">苦手単語だけ復習する</button>
+  </div>
+
+  <!-- Part 5 スタート画面 -->
+  <div id="part5-start-screen" class="hidden">
+    <p style="font-size: 0.92rem; line-height: 1.6; color: #475569; margin-top: 0;">
+      TOEIC 600点突破に直結する短文穴埋め問題（1セット5問）です。1問20秒以内を目安に解きましょう。
+    </p>
+    <div class="summary-box">
+      <div>収録問題数: <strong id="total-p5">0</strong> 問</div>
+      <div>要復習（苦手）問題: <strong id="weak-p5-count" style="color: var(--danger);">0</strong> 問</div>
+    </div>
+    <button class="btn-main btn-accent" onclick="startPart5Quiz(false)">Part 5 演習を始める（5問）</button>
+    <button id="p5-review-btn" class="btn-sub hidden" onclick="startPart5Quiz(true)">間違えた問題だけ復習する</button>
+  </div>
+
+  <!-- クイズ画面（共通） -->
+  <div id="quiz-screen" class="hidden">
+    <div class="stats">
+      <span id="progress-text">問題 1 / 10</span>
+      <span id="mode-badge">通常モード</span>
+    </div>
+
+    <!-- 単語問題表示エリア -->
+    <div id="vocab-question-area" class="word-box">
+      <div class="pos" id="word-pos">動詞</div>
+      <div class="word" id="word-text">confirm</div>
+      <button class="audio-btn" onclick="speakText(currentQuestions[currentIndex].word)">🔊 発音を聞く</button>
+    </div>
+
+    <!-- Part 5 問題表示エリア -->
+    <div id="part5-question-area" class="hidden">
+      <div class="pos" id="p5-category">品詞（副詞）</div>
+      <div class="sentence-box" id="p5-sentence"></div>
+    </div>
+
+    <div class="choices" id="choices-container"></div>
+
+    <div class="feedback" id="feedback-box">
+      <div class="example-en" id="example-en"></div>
+      <div class="example-ja" id="example-ja"></div>
+      <div class="grammar-exp hidden" id="grammar-exp"></div>
+      <button id="next-btn" class="btn-main" onclick="nextQuestion()">次の問題へ</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-screen" class="hidden">
+    <h2 style="text-align: center; margin-bottom: 8px;">演習完了！</h2>
+    <p style="text-align: center; font-size: 1.5rem; font-weight: bold; color: var(--primary); margin: 12px 0;">
+      スコア: <span id="score-text">0</span> / <span id="total-q-text">0</span>
+    </p>
+    <p style="font-size: 0.9rem; color: #475569; text-align: center;">
+      学習記録はブラウザに自動保存されました。
+    </p>
+    <button class="btn-main" onclick="backToHome()">トップに戻る</button>
+  </div>
+</div>
+
+<!-- 分割したデータファイルの読み込み -->
+<script src="vocab_data.js"></script>
+<script src="part5_data.js"></script>
+<script>
+let weakWords = JSON.parse(localStorage.getItem('toeic_weak_words') || '[]');
+let masteredWords = JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]');
+let weakP5 = JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]');
+
+let activeSection = 'vocab';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function initApp() {
+  if (typeof wordDatabase === 'undefined' || typeof part5Database === 'undefined') {
+    document.getElementById('data-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('tab-vocab').textContent = `英単語テスト (${wordDatabase.length}語)`;
+  document.getElementById('tab-part5').textContent = `Part 5 文法 (${part5Database.length}問)`;
+  switchSection('vocab');
+}
+
+function switchSection(section) {
+  activeSection = section;
+  document.getElementById('tab-vocab').classList.toggle('active', section === 'vocab');
+  document.getElementById('tab-part5').classList.toggle('active', section === 'part5');
+
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('result-screen').classList.add('hidden');
+
+  if (section === 'vocab') {
+    document.getElementById('vocab-start-screen').classList.remove('hidden');
+    document.getElementById('part5-start-screen').classList.add('hidden');
+    updateVocabStats();
+  } else {
+    document.getElementById('vocab-start-screen').classList.add('hidden');
+    document.getElementById('part5-start-screen').classList.remove('hidden');
+    updatePart5Stats();
+  }
+}
+
+function updateVocabStats() {
+  document.getElementById('total-words').textContent = wordDatabase.length;
+  document.getElementById('mastered-words').textContent = masteredWords.length;
+  document.getElementById('weak-count').textContent = weakWords.length;
+
+  const unmasteredCount = wordDatabase.filter(w => !masteredWords.includes(w.word)).length;
+  const unmasteredBtn = document.getElementById('vocab-unmastered-btn');
+  if (unmasteredCount > 0) {
+    unmasteredBtn.classList.remove('hidden');
+    unmasteredBtn.textContent = `未習得の単語から出題（残り${unmasteredCount}語）`;
+  } else {
+    unmasteredBtn.classList.add('hidden');
+  }
+
+  const reviewBtn = document.getElementById('vocab-review-btn');
+  if (weakWords.length > 0) {
+    reviewBtn.classList.remove('hidden');
+    reviewBtn.textContent = `苦手単語だけ復習する（${weakWords.length}語）`;
+  } else {
+    reviewBtn.classList.add('hidden');
+  }
+}
+
+function updatePart5Stats() {
+  document.getElementById('total-p5').textContent = part5Database.length;
+  document.getElementById('weak-p5-count').textContent = weakP5.length;
+  const btn = document.getElementById('p5-review-btn');
+  if (weakP5.length > 0) {
+    btn.classList.remove('hidden');
+    btn.textContent = `間違えた問題だけ復習する（${weakP5.length}問）`;
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+function startVocabQuiz(mode) {
+  activeSection = 'vocab';
+  let pool = [];
+  let badgeText = '単語・通常モード';
+
+  if (mode === 'weak') {
+    pool = wordDatabase.filter(w => weakWords.includes(w.word));
+    badgeText = '単語・苦手復習';
+  } else if (mode === 'unmastered') {
+    pool = wordDatabase.filter(w => !masteredWords.includes(w.word));
+    badgeText = '単語・未習得優先';
+  } else {
+    pool = [...wordDatabase];
+  }
+
+  pool.sort(() => Math.random() - 0.5);
+  currentQuestions = pool.slice(0, 10);
+  currentIndex = 0;
+  score = 0;
+
+  document.getElementById('tab-bar').classList.add('hidden');
+  document.getElementById('vocab-start-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('vocab-question-area').classList.remove('hidden');
+  document.getElementById('part5-question-area').classList.add('hidden');
+  document.getElementById('mode-badge').textContent = badgeText;
+  document.getElementById('next-btn').className = 'btn-main';
+
+  renderVocabQuestion();
+}
+
+function renderVocabQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('progress-text').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
+  document.getElementById('word-pos').textContent = q.pos;
+  document.getElementById('word-text').textContent = q.word;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('grammar-exp').classList.add('hidden');
+
+  let choices = [q.meaning];
+  let others = wordDatabase.filter(w => w.word !== q.word).map(w => w.meaning);
+  others.sort(() => Math.random() - 0.5);
+  choices.push(...others.slice(0, 3));
+  choices.sort(() => Math.random() - 0.5);
+
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+  choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice;
+    btn.onclick = () => handleVocabAnswer(btn, choice === q.meaning, q);
+    container.appendChild(btn);
+  });
+
+  speakText(q.word);
+}
+
+function handleVocabAnswer(selectedBtn, isCorrect, q) {
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === q.meaning) btn.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    score++;
+    weakWords = weakWords.filter(w => w !== q.word);
+    if (!masteredWords.includes(q.word)) masteredWords.push(q.word);
+  } else {
+    selectedBtn.classList.add('wrong');
+    if (!weakWords.includes(q.word)) weakWords.push(q.word);
+  }
+  localStorage.setItem('toeic_weak_words', JSON.stringify(weakWords));
+  localStorage.setItem('toeic_mastered_words', JSON.stringify(masteredWords));
+
+  document.getElementById('example-en').textContent = q.exEn;
+  document.getElementById('example-ja').textContent = q.exJa;
+  document.getElementById('feedback-box').style.display = 'block';
+}
+
+function startPart5Quiz(reviewMode) {
+  activeSection = 'part5';
+  let pool = reviewMode
+    ? part5Database.filter(q => weakP5.includes(q.id))
+    : [...part5Database];
+  pool.sort(() => Math.random() - 0.5);
+  currentQuestions = pool.slice(0, 5);
+  currentIndex = 0;
+  score = 0;
+
+  document.getElementById('tab-bar').classList.add('hidden');
+  document.getElementById('part5-start-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('vocab-question-area').classList.add('hidden');
+  document.getElementById('part5-question-area').classList.remove('hidden');
+  document.getElementById('mode-badge').textContent = reviewMode ? 'Part 5・苦手復習' : 'Part 5・文法演習';
+  document.getElementById('next-btn').className = 'btn-main btn-accent';
+
+  renderPart5Question();
+}
+
+function renderPart5Question() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('progress-text').textContent = `問題 ${currentIndex + 1} / ${currentQuestions.length}`;
+  document.getElementById('p5-category').textContent = q.category;
+  document.getElementById('p5-sentence').textContent = q.sentence;
+  document.getElementById('feedback-box').style.display = 'none';
+
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+  const labels = ['(A)', '(B)', '(C)', '(D)'];
+  q.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = `${labels[idx]} ${choice}`;
+    btn.dataset.val = choice;
+    btn.onclick = () => handlePart5Answer(btn, choice === q.answer, q);
+    container.appendChild(btn);
+  });
+}
+
+function handlePart5Answer(selectedBtn, isCorrect, q) {
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.dataset.val === q.answer) btn.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    score++;
+    weakP5 = weakP5.filter(id => id !== q.id);
+  } else {
+    selectedBtn.classList.add('wrong');
+    if (!weakP5.includes(q.id)) weakP5.push(q.id);
+  }
+  localStorage.setItem('toeic_weak_p5', JSON.stringify(weakP5));
+
+  const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
+  document.getElementById('example-en').textContent = completedSentence;
+  document.getElementById('example-ja').textContent = q.translation;
+  const expBox = document.getElementById('grammar-exp');
+  expBox.textContent = `💡 解説: ${q.explanation}`;
+  expBox.classList.remove('hidden');
+  document.getElementById('feedback-box').style.display = 'block';
+
+  speakText(q.sentence.replace('-------', q.answer));
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < currentQuestions.length) {
+    if (activeSection === 'vocab') {
+      renderVocabQuestion();
+    } else {
+      renderPart5Question();
+    }
+  } else {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+    document.getElementById('score-text').textContent = score;
+    document.getElementById('total-q-text').textContent = currentQuestions.length;
+  }
+}
+
+function backToHome() {
+  document.getElementById('tab-bar').classList.remove('hidden');
+  switchSection(activeSection);
+}
+
+function speakText(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const uttr = new SpeechSynthesisUtterance(text);
+    uttr.lang = 'en-US';
+    uttr.rate = 0.9;
+    window.speechSynthesis.speak(uttr);
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
