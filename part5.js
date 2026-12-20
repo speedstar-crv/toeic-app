@@ -128,6 +128,7 @@ const Part5App = {
       container.appendChild(btn);
     });
 
+    // 問題表示直後に出題文を自動読み上げ（空欄部分で0.5秒の間を空ける）
     this.speakPrompt();
   },
 
@@ -164,6 +165,7 @@ const Part5App = {
     speakText(cleanSentence);
   },
 
+  // 出題文（空欄あり）を空欄箇所で0.5秒の間を空けて読み上げる
   speakPrompt() {
     stopSpeech();
     if (!('speechSynthesis' in window)) return;
