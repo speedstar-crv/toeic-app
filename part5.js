@@ -168,7 +168,7 @@ const Part5App = {
   // 出題文（空欄あり）を空欄箇所で0.5秒の間を空けて読み上げる
   speakPrompt() {
     stopSpeech();
-    if (!('speechSynthesis' in window)) return;
+    if (!AppState.soundEnabled || !('speechSynthesis' in window)) return;
     const q = this.questions[this.currentIndex];
     if (!q || !q.sentence) return;
 
@@ -182,7 +182,7 @@ const Part5App = {
     const secondPart = parts.slice(1).join(' ').trim();
 
     const playSecondPart = () => {
-      if (!secondPart) return;
+      if (!secondPart || !AppState.soundEnabled) return;
       const uttr2 = new SpeechSynthesisUtterance(secondPart);
       uttr2.lang = 'en-US';
       uttr2.rate = AppState.speechRate;
@@ -194,6 +194,7 @@ const Part5App = {
       uttr1.lang = 'en-US';
       uttr1.rate = AppState.speechRate;
       uttr1.onend = () => {
+        if (!AppState.soundEnabled) return;
         AppState.speechPauseTimer = setTimeout(() => {
           AppState.speechPauseTimer = null;
           playSecondPart();

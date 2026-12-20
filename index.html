@@ -363,7 +363,10 @@
     margin-bottom: 10px;
     display: none;
   }
-    .hidden { display: none; }
+    .sound-toggle { display:flex; align-items:center; justify-content:center; gap:8px; margin:8px 0 12px; font-size:.82rem; }
+  .sound-toggle button { border:1px solid #94a3b8; background:#fff; color:#334155; border-radius:7px; padding:6px 13px; cursor:pointer; }
+  .sound-toggle button[aria-pressed="true"] { background:#2563eb; border-color:#2563eb; color:white; font-weight:bold; }
+  .hidden { display: none; }
     .dance-stage { display:flex; justify-content:center; align-items:end; gap:3px; height:150px; overflow:hidden; margin:8px 0; }
     .dance-character { width:31%; max-width:145px; height:138px; object-fit:contain; object-position:center bottom; transform-origin:center bottom; }
     .dance-stage.play .dance-character { animation: cheer 0.6s ease-in-out 0s 1 both; }
@@ -397,6 +400,10 @@
 
   <!-- 単語スタート画面 -->
   <div id="vocab-start-screen">
+    <div class="sound-toggle" role="group" aria-label="音声設定">
+      <span>音声</span><button type="button" data-sound="on" onclick="setSoundEnabled(true)">オン</button><button type="button" data-sound="off" onclick="setSoundEnabled(false)">オフ</button>
+    </div>
+
     <p style="font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0;">
       1セット10問の4択テストです。発音を聞きながら、1秒以内に意味が浮かぶまで反復しましょう。
     </p>
@@ -423,6 +430,10 @@
 
   <!-- Part 5 スタート画面 -->
   <div id="part5-start-screen" class="hidden">
+    <div class="sound-toggle" role="group" aria-label="音声設定">
+      <span>音声</span><button type="button" data-sound="on" onclick="setSoundEnabled(true)">オン</button><button type="button" data-sound="off" onclick="setSoundEnabled(false)">オフ</button>
+    </div>
+
     <p style="font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0;">
       TOEIC 600点突破に直結する短文穴埋め問題（1セット5問）です。1問20秒以内を目安に解きましょう。
     </p>
@@ -449,6 +460,10 @@
 
   <!-- クイズ画面（共通） -->
   <div id="quiz-screen" class="hidden">
+    <div class="sound-toggle" role="group" aria-label="音声設定">
+      <span>音声</span><button type="button" data-sound="on" onclick="setSoundEnabled(true)">オン</button><button type="button" data-sound="off" onclick="setSoundEnabled(false)">オフ</button>
+    </div>
+
     <div class="stats">
       <div class="stats-left">
         <button class="btn-quit" onclick="quitQuizToHome()" title="トップ画面に戻る">← 戻る</button>
@@ -549,6 +564,7 @@
 const AppState = {
   activeSection: 'vocab',
   speechRate: parseFloat(localStorage.getItem('toeic_speech_rate') || '0.9'),
+    soundEnabled: localStorage.getItem('toeic_sound_enabled') !== 'false',
   currentExampleText: '',
   speechPauseTimer: null
 };
@@ -565,6 +581,7 @@ function stopSpeech() {
 
 function speakText(text) {
   stopSpeech();
+  if (!AppState.soundEnabled) return;
   AppState.currentExampleText = text;
   if ('speechSynthesis' in window) {
     const uttr = new SpeechSynthesisUtterance(text);
@@ -574,6 +591,18 @@ function speakText(text) {
   }
 }
 
+function updateSoundUI() {
+  document.querySelectorAll('[data-sound]').forEach(btn => {
+    const active = (btn.dataset.sound === 'on') === AppState.soundEnabled;
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+function setSoundEnabled(enabled) {
+  AppState.soundEnabled = enabled;
+  localStorage.setItem('toeic_sound_enabled', String(enabled));
+  if (!enabled) stopSpeech();
+  updateSoundUI();
+}
 function updateSpeedUI() {
   document.querySelectorAll('.speed-pill').forEach(btn => {
     const r = parseFloat(btn.dataset.rate);
@@ -684,6 +713,7 @@ function initApp() {
   document.getElementById('tab-vocab').textContent = `英単語テスト (${allWords.length}語)`;
   document.getElementById('tab-part5').textContent = `Part 5 文法 (${allP5.length}問)`;
   updateSpeedUI();
+  updateSoundUI();
   switchSection('vocab');
 }
 
