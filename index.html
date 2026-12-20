@@ -381,6 +381,16 @@
   #quiz-screen.answered {
     padding-bottom: 76px;
   }
+  /* Android Chromeの下部ツールバーと重ならないように余裕を確保。 */
+  @media (max-width: 600px) and (pointer: coarse) {
+    #quiz-screen.answered #next-btn {
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      width: calc(100% - 36px);
+      max-width: 488px;
+      min-height: 46px;
+    }
+    #quiz-screen.answered { padding-bottom: 145px; }
+  }
   /* 出題画面では音声設定の余白を抑える。 */
   #quiz-screen > .sound-toggle { margin: 0 0 5px; }
   .hidden { display: none; }
