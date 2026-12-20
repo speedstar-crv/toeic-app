@@ -1,5 +1,5 @@
-// TOEIC 600点突破 頻出英単語データ 第2弾（101〜200語目：vocab_data_2.js）
-const vocabData2 = [
+// TOEIC 600点突破 頻出英単語データ 第2弾（101〜200語目：vocab_data_02.js）
+const vocabData02 = [
   { word: "attach", pos: "動詞", meaning: "〜を添付する、取り付ける", exEn: "I have attached the file to this email.", exJa: "このメールにファイルを添付いたしました。" },
   { word: "enclose", pos: "動詞", meaning: "〜を同封する、囲む", exEn: "Please find the enclosed brochure.", exJa: "同封のパンフレットをご覧ください。" },
   { word: "inquiry", pos: "名詞", meaning: "問い合わせ、質問", exEn: "Thank you for your inquiry about our services.", exJa: "弊社サービスについてのお問い合わせありがとうございます。" },
@@ -57,7 +57,7 @@ const vocabData2 = [
   { word: "function", pos: "名詞/動詞", meaning: "機能、機能する", exEn: "The printer is not functioning properly.", exJa: "プリンターが正常に機能していません。" },
   { word: "operate", pos: "動詞", meaning: "〜を操作する、運営する", exEn: "Learn how to operate the new machine safely.", exJa: "新しい機械を安全に操作する方法を学んでください。" },
   { word: "install", pos: "動詞", meaning: "〜を設置する、インストールする", exEn: "A technician will install the software today.", exJa: "技術者が今日ソフトウェアをインストールします。" },
-  { word: "manual", pos: "名詞", meaning: "マニュアル、取扱説明書", exEn: "Please read the instruction manual first.", exJa: "最初に取扱説明書をお読みください。" },
+  { word: "guideline", pos: "名詞", meaning: "指針、ガイドライン", exEn: "Please follow the company safety guidelines.", exJa: "会社の安全ガイドラインに従ってください。" },
   { word: "malfunction", pos: "名詞/動詞", meaning: "故障、誤作動する", exEn: "The delay was caused by a signal malfunction.", exJa: "遅延は信号の故障によって引き起こされました。" },
   { word: "urgent", pos: "形容詞", meaning: "緊急の、至急の", exEn: "I have an urgent message for Mr. Tanaka.", exJa: "田中様に緊急の伝言があります。" },
   { word: "priority", pos: "名詞", meaning: "優先事項、優先権", exEn: "Customer satisfaction is our top priority.", exJa: "顧客満足が弊社の最優先事項です。" },
@@ -89,7 +89,7 @@ const vocabData2 = [
   { word: "retire", pos: "動詞", meaning: "退職する、引退する", exEn: "Mr. Suzuki will retire at the end of March.", exJa: "鈴木氏は3月末で退職します。" },
   { word: "resign", pos: "動詞", meaning: "辞職する、辞任する", exEn: "She resigned from her position last week.", exJa: "彼女は先週、職を辞しました。" },
   { word: "vacancy", pos: "名詞", meaning: "空き、欠員、空室", exEn: "There is a job vacancy in the accounting team.", exJa: "経理チームに欠員が1名あります。" },
-  { word: "candidate", pos: "名詞", meaning: "候補者", exEn: "Who is the best candidate for the job?", exJa: "その仕事に最も適した候補者は誰ですか。" },
+  { word: "nominate", pos: "動詞", meaning: "〜を推薦する、指名する", exEn: "She was nominated for the employee of the year award.", exJa: "彼女は年間最優秀社員賞に推薦されました。" },
   { word: "reference", pos: "名詞", meaning: "参照、推薦状、身元保証人", exEn: "Please provide two professional references.", exJa: "仕事上の推薦者を2名挙げてください。" },
   { word: "background", pos: "名詞", meaning: "経歴、背景", exEn: "She has a strong background in finance.", exJa: "彼女には金融分野での豊富な経歴があります。" },
   { word: "domestic", pos: "形容詞", meaning: "国内の、家庭の", exEn: "Domestic sales grew by 5% this quarter.", exJa: "今四半期、国内売上は5%成長しました。" },

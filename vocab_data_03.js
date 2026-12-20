@@ -1,5 +1,5 @@
-// TOEIC 600点突破 頻出英単語データ 第3弾（201〜300語目：vocab_data_3.js）
-const vocabData3 = [
+// TOEIC 600点突破 頻出英単語データ 第3弾（201〜300語目：vocab_data_03.js）
+const vocabData03 = [
   { word: "accommodate", pos: "動詞", meaning: "〜を収容する、要望に応じる", exEn: "The hall can accommodate 300 guests.", exJa: "そのホールは300名の来客を収容できます。" },
   { word: "accomplish", pos: "動詞", meaning: "〜を成し遂げる、達成する", exEn: "We accomplished our sales goal early.", exJa: "私たちは売上目標を早めに達成しました。" },
   { word: "acquire", pos: "動詞", meaning: "〜を取得する、買収する", exEn: "Our firm acquired a local startup.", exJa: "弊社は地元の新興企業を買収しました。" },
@@ -45,13 +45,13 @@ const vocabData3 = [
   { word: "certificate", pos: "名詞", meaning: "証明書、認定証", exEn: "Participants receive a completion certificate.", exJa: "参加者には修了証明書が授与されます。" },
   { word: "circumstance", pos: "名詞", meaning: "状況、事情", exEn: "Under no circumstances should you share passwords.", exJa: "いかなる状況でもパスワードを共有しないでください。" },
   { word: "clarify", pos: "動詞", meaning: "〜を明確にする、説明する", exEn: "Could you clarify that point for me?", exJa: "その点を明確にしていただけますか。" },
-  { word: "colleague", pos: "名詞", meaning: "同僚", exEn: "I had lunch with a colleague today.", exJa: "今日、同僚と昼食をとりました。" },
+  { word: "collaborate", pos: "動詞", meaning: "共同で取り組む、協力する", exEn: "Two teams collaborated on the new software.", exJa: "2つのチームが新しいソフトの開発で協力しました。" },
   { word: "commence", pos: "動詞", meaning: "始まる、〜を開始する", exEn: "Construction will commence next Monday.", exJa: "建設工事は来週の月曜日に開始されます。" },
   { word: "commercial", pos: "形容詞/名詞", meaning: "商業の、広告放送", exEn: "This area is zoned for commercial use.", exJa: "この地域は商業利用に指定されています。" },
   { word: "commit", pos: "動詞", meaning: "専念する、約束する", exEn: "We are committed to high customer service.", exJa: "私たちは質の高い顧客サービスに全力を注いでいます。" },
-  { word: "commute", pos: "動詞/名詞", meaning: "通勤する、通勤", exEn: "He commutes to work by train every day.", exJa: "彼は毎日電車で通勤しています。" },
-  { word: "comparable", pos: "形容詞", meaning: "匹敵する、比較できる", exEn: "Our prices are comparable to competitors.", exJa: "弊社の価格は競合他社に匹敵します。" },
   { word: "compensate", pos: "動詞", meaning: "〜を補償する、埋め合わせる", exEn: "The airline compensated us for the lost bag.", exJa: "航空会社は紛失した手荷物の補償をしてくれました。" },
+  { word: "comparable", pos: "形容詞", meaning: "匹敵する、比較できる", exEn: "Our prices are comparable to competitors.", exJa: "弊社の価格は競合他社に匹敵します。" },
+  { word: "compete", pos: "動詞", meaning: "競争する、競う", exEn: "Small shops must compete with large chains.", exJa: "小さな店は大型チェーン店と競争しなければなりません。" },
   { word: "competent", pos: "形容詞", meaning: "有能な、適任の", exEn: "We need a competent accountant immediately.", exJa: "至急、有能な会計士が必要です。" },
   { word: "compile", pos: "動詞", meaning: "〜を編集する、まとめる", exEn: "She compiled data for the annual report.", exJa: "彼女は年次報告書のためにデータをまとめました。" },
   { word: "component", pos: "名詞", meaning: "構成要素、部品", exEn: "Each component is tested before assembly.", exJa: "各部品は組み立て前に検査されます。" },
@@ -84,12 +84,10 @@ const vocabData3 = [
   { word: "diagnose", pos: "動詞", meaning: "〜を診断する、原因を特定する", exEn: "A technician diagnosed the network issue.", exJa: "技術者がネットワークの問題を特定しました。" },
   { word: "dimension", pos: "名詞", meaning: "寸法、規模", exEn: "Check the dimensions of the box before shipping.", exJa: "発送前に箱の寸法を確認してください。" },
   { word: "discontinue", pos: "動詞", meaning: "〜を中止する、廃盤にする", exEn: "We decided to discontinue that old model.", exJa: "私たちはその旧モデルの生産を終了することに決めました。" },
-  { word: "display", pos: "動詞/名詞", meaning: "〜を展示する、表示する、展示", exEn: "New products are displayed near the entrance.", exJa: "新製品は入口付近に展示されています。" },
   { word: "dispose", pos: "動詞", meaning: "処分する（dispose of〜で〜を処分する）", exEn: "Please dispose of trash in the bins provided.", exJa: "ゴミは備え付けのゴミ箱に捨ててください。" },
   { word: "distinct", pos: "形容詞", meaning: "明確に異なる、独特の", exEn: "The two proposals have distinct advantages.", exJa: "2つの提案にはそれぞれ明確な利点があります。" },
   { word: "distinguish", pos: "動詞", meaning: "〜を区別する、見分ける", exEn: "It is easy to distinguish the two brands.", exJa: "その2つのブランドを見分けるのは簡単です。" },
   { word: "diverse", pos: "形容詞", meaning: "多様な、さまざまな", exEn: "Our staff comes from diverse backgrounds.", exJa: "弊社のスタッフは多様な経歴を持っています。" },
-  { word: "domestic", pos: "形容詞", meaning: "国内の、家庭の", exEn: "Domestic flights depart from Terminal 1.", exJa: "国内線は第1ターミナルから出発します。" },
   { word: "donate", pos: "動詞", meaning: "〜を寄付する", exEn: "The firm donated computers to local schools.", exJa: "その企業は地元の学校にパソコンを寄付しました。" },
   { word: "durable", pos: "形容詞", meaning: "耐久性のある、丈夫な", exEn: "This suitcase is lightweight and durable.", exJa: "このスーツケースは軽量で耐久性があります。" },
   { word: "eager", pos: "形容詞", meaning: "熱心な、切望して", exEn: "We are eager to start our partnership.", exJa: "私たちは提携を始めることを熱望しています。" },
@@ -99,5 +97,7 @@ const vocabData3 = [
   { word: "emerge", pos: "動詞", meaning: "現れる、浮かび上がる", exEn: "New trends emerge in the market every year.", exJa: "毎年市場には新しいトレンドが現れます。" },
   { word: "emphasize", pos: "動詞", meaning: "〜を強調する", exEn: "The speaker emphasized safety in the workplace.", exJa: "講演者は職場での安全性を強調しました。" },
   { word: "enable", pos: "動詞", meaning: "〜を可能にする", exEn: "This app enables users to track expenses.", exJa: "このアプリを使うとユーザーは経費を記録できます。" },
-  { word: "encounter", pos: "動詞/名詞", meaning: "〜に遭遇する、出会い", exEn: "Contact support if you encounter any errors.", exJa: "エラーが発生した場合はサポートにご連絡ください。" }
+  { word: "encounter", pos: "動詞/名詞", meaning: "〜に遭遇する、出会い", exEn: "Contact support if you encounter any errors.", exJa: "エラーが発生した場合はサポートにご連絡ください。" },
+  { word: "endorse", pos: "動詞", meaning: "〜を支持する、裏書きする", exEn: "Several athletes endorse this sports drink.", exJa: "数人のアスリートがこのスポーツ飲料を推薦しています。" },
+  { word: "enhance", pos: "動詞", meaning: "〜を高める、向上させる", exEn: "The update will enhance system security.", exJa: "このアップデートによりシステムの安全性が向上します。" }
 ];
