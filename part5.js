@@ -127,6 +127,8 @@ const Part5App = {
       btn.onclick = () => this.handleAnswer(btn, choice === q.answer, q);
       container.appendChild(btn);
     });
+
+    this.speakPrompt();
   },
 
   handleAnswer(selectedBtn, isCorrect, q) {
@@ -162,7 +164,6 @@ const Part5App = {
     speakText(cleanSentence);
   },
 
-  // 出題文（空欄あり）を空欄箇所で0.5秒の間を空けて読み上げる
   speakPrompt() {
     stopSpeech();
     if (!('speechSynthesis' in window)) return;
