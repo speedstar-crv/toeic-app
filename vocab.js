@@ -1,5 +1,5 @@
 // 英単語テスト専用ロジック（vocab.js）
-// 分割された単語データ（vocab_data_1.js / vocab_data_2.js / vocab_data_3.js および旧 vocab_data.js）を自動結合
+// 分割された単語データ（vocab_data_1.js 〜 5.js および旧 vocab_data.js）を自動結合
 const VocabApp = {
   weakWords: JSON.parse(localStorage.getItem('toeic_weak_words') || '[]'),
   masteredWords: JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]'),
@@ -14,6 +14,8 @@ const VocabApp = {
       typeof vocabData1 !== 'undefined' ? vocabData1 : [],
       typeof vocabData2 !== 'undefined' ? vocabData2 : [],
       typeof vocabData3 !== 'undefined' ? vocabData3 : [],
+      typeof vocabData4 !== 'undefined' ? vocabData4 : [],
+      typeof vocabData5 !== 'undefined' ? vocabData5 : [],
       typeof wordDatabase !== 'undefined' ? wordDatabase : []
     ];
     for (const list of sources) {
@@ -55,6 +57,11 @@ const VocabApp = {
   start(mode) {
     AppState.activeSection = 'vocab';
     const allWords = this.getAllWords();
+    if (allWords.length === 0) {
+      alert('単語データが読み込まれていません。vocab_data_1.js などのファイル配置を確認してください。');
+      return;
+    }
+
     let pool = [];
     let badgeText = '単語・通常モード';
 
@@ -66,6 +73,11 @@ const VocabApp = {
       badgeText = '単語・未習得優先';
     } else {
       pool = [...allWords];
+    }
+
+    if (pool.length === 0) {
+      alert('該当する問題がありません。');
+      return;
     }
 
     pool.sort(() => Math.random() - 0.5);

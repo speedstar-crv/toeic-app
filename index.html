@@ -502,11 +502,19 @@
 <script src="vocab_data_1.js"></script>
 <script src="vocab_data_2.js"></script>
 <script src="vocab_data_3.js"></script>
-<!-- Part 5 データファイル -->
+<script src="vocab_data_4.js"></script>
+<script src="vocab_data_5.js"></script>
+
+<!-- Part 5 データファイル（100問ずつ分割・既存part5_data.jsにも互換対応） -->
 <script src="part5_data.js"></script>
+<script src="part5_data_1.js"></script>
+<script src="part5_data_2.js"></script>
+<script src="part5_data_3.js"></script>
+
 <!-- ロジックファイル（単語・Part5を分離） -->
 <script src="vocab.js"></script>
 <script src="part5.js"></script>
+
 <!-- 共通制御スクリプト -->
 <script>
 const AppState = {
@@ -621,26 +629,24 @@ function backToHome() {
 }
 
 function initApp() {
-  if (
-    typeof VocabApp === 'undefined' ||
-    typeof Part5App === 'undefined' ||
-    typeof part5Database === 'undefined'
-  ) {
+  if (typeof VocabApp === 'undefined' || typeof Part5App === 'undefined') {
     document.getElementById('data-error').style.display = 'block';
     return;
   }
   const allWords = VocabApp.getAllWords();
-  if (allWords.length === 0) {
+  const allP5 = Part5App.getAllQuestions();
+
+  if (allWords.length === 0 && allP5.length === 0) {
     document.getElementById('data-error').style.display = 'block';
-    return;
   }
+
   document.getElementById('tab-vocab').textContent = `英単語テスト (${allWords.length}語)`;
-  document.getElementById('tab-part5').textContent = `Part 5 文法 (${part5Database.length}問)`;
+  document.getElementById('tab-part5').textContent = `Part 5 文法 (${allP5.length}問)`;
   updateSpeedUI();
   switchSection('vocab');
 }
 
-initApp();
+window.addEventListener('DOMContentLoaded', initApp);
 </script>
 </body>
 </html>

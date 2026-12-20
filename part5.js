@@ -1,4 +1,5 @@
 // Part 5 文法演習専用ロジック（part5.js）
+// 分割された文法データ（part5_data_1.js 〜 3.js および旧 part5_data.js）を自動結合
 const Part5App = {
   weakP5: JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]'),
   masteredP5: JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]'),
@@ -6,12 +7,36 @@ const Part5App = {
   currentIndex: 0,
   score: 0,
 
+  getAllQuestions() {
+    const combined = [];
+    const seen = new Set();
+    const sources = [
+      typeof part5Data1 !== 'undefined' ? part5Data1 : [],
+      typeof part5Data2 !== 'undefined' ? part5Data2 : [],
+      typeof part5Data3 !== 'undefined' ? part5Data3 : [],
+      typeof part5Database !== 'undefined' ? part5Database : []
+    ];
+    for (const list of sources) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        if (!item || !item.sentence) continue;
+        const key = item.id !== undefined ? `id_${item.id}` : item.sentence;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push(item);
+        }
+      }
+    }
+    return combined;
+  },
+
   updateStats() {
-    document.getElementById('total-p5').textContent = part5Database.length;
+    const allP5 = this.getAllQuestions();
+    document.getElementById('total-p5').textContent = allP5.length;
     document.getElementById('mastered-p5-count').textContent = this.masteredP5.length;
     document.getElementById('weak-p5-count').textContent = this.weakP5.length;
 
-    const unmasteredP5Count = part5Database.filter(q => !this.masteredP5.includes(q.id)).length;
+    const unmasteredP5Count = allP5.filter(q => !this.masteredP5.includes(q.id)).length;
     const unmasteredP5Btn = document.getElementById('p5-unmastered-btn');
     if (unmasteredP5Count > 0) {
       unmasteredP5Btn.classList.remove('hidden');
@@ -31,17 +56,28 @@ const Part5App = {
 
   start(mode) {
     AppState.activeSection = 'part5';
+    const allP5 = this.getAllQuestions();
+    if (allP5.length === 0) {
+      alert('Part 5の文法データが読み込まれていません。part5_data.js または part5_data_1.js のファイル配置を確認してください。');
+      return;
+    }
+
     let pool = [];
     let badgeText = 'Part 5・文法演習';
 
     if (mode === 'weak') {
-      pool = part5Database.filter(q => this.weakP5.includes(q.id));
+      pool = allP5.filter(q => this.weakP5.includes(q.id));
       badgeText = 'Part 5・苦手復習';
     } else if (mode === 'unmastered') {
-      pool = part5Database.filter(q => !this.masteredP5.includes(q.id));
+      pool = allP5.filter(q => !this.masteredP5.includes(q.id));
       badgeText = 'Part 5・未習得優先';
     } else {
-      pool = [...part5Database];
+      pool = [...allP5];
+    }
+
+    if (pool.length === 0) {
+      alert('該当する問題がありません。');
+      return;
     }
 
     pool.sort(() => Math.random() - 0.5);
