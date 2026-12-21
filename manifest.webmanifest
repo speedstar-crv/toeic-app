@@ -1,0 +1,17 @@
+{
+  "name": "TOEIC 600点突破 学習アプリ",
+  "short_name": "TOEIC学習",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "511x598",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
