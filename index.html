@@ -396,6 +396,17 @@
   }
   /* 出題画面では音声設定の余白を抑える。 */
   #quiz-screen > .sound-toggle { margin: 0 0 5px; }
+
+  /* Part 5 font size control */
+  .p5-font-controls { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin:0 0 8px; font-size:.78rem; color:#475569; }
+  .p5-font-controls button { background:#fff; color:#334155; border:1px solid #94a3b8; border-radius:6px; padding:5px 9px; font-size:.82rem; cursor:pointer; }
+  .p5-font-controls button[aria-pressed="true"] { background:#0d9488; color:white; border-color:#0d9488; font-weight:bold; }
+  #quiz-screen.p5-font-normal #p5-sentence { font-size:.95rem; }
+  #quiz-screen.p5-font-normal #choices-container .choice-btn { font-size:.92rem; }
+  #quiz-screen.p5-font-large #p5-sentence { font-size:1.18rem; line-height:1.5; overflow-wrap:break-word; }
+  #quiz-screen.p5-font-large #choices-container .choice-btn { font-size:1.12rem; line-height:1.4; }
+  #quiz-screen.p5-font-xlarge #p5-sentence { font-size:1.42rem; line-height:1.55; overflow-wrap:break-word; }
+  #quiz-screen.p5-font-xlarge #choices-container .choice-btn { font-size:1.32rem; line-height:1.45; }
   .hidden { display: none; }
     .dance-stage { display:flex; justify-content:center; align-items:end; gap:3px; height:150px; overflow:hidden; margin:8px 0; }
     .dance-character { width:31%; max-width:145px; height:138px; object-fit:contain; object-position:center bottom; transform-origin:center bottom; }
@@ -513,6 +524,12 @@
 
     <!-- Part 5 問題表示エリア -->
     <div id="part5-question-area" class="hidden">
+      <div class="p5-font-controls" role="group" aria-label="Part 5の文字サイズ">
+        <span>文字サイズ</span>
+        <button type="button" data-p5-font="normal" onclick="setPart5FontSize('normal')">標準</button>
+        <button type="button" data-p5-font="large" onclick="setPart5FontSize('large')">大</button>
+        <button type="button" data-p5-font="xlarge" onclick="setPart5FontSize('xlarge')">特大</button>
+      </div>
       <div class="p5-header-row">
         <span class="pos" id="p5-category">品詞（副詞）</span>
         <button class="audio-btn accent-audio" onclick="Part5App.speakPrompt()">🔊 出題文を聞く</button>
@@ -621,6 +638,21 @@ function speakText(text) {
   }
 }
 
+function setPart5FontSize(size) {
+  if (!['normal', 'large', 'xlarge'].includes(size)) return;
+  localStorage.setItem('toeic_part5_font_size', size);
+  updatePart5FontUI();
+}
+function updatePart5FontUI() {
+  const stored = localStorage.getItem('toeic_part5_font_size');
+  const size = ['normal', 'large', 'xlarge'].includes(stored) ? stored : 'large';
+  const quiz = document.getElementById('quiz-screen');
+  quiz.classList.remove('p5-font-normal', 'p5-font-large', 'p5-font-xlarge');
+  quiz.classList.add('p5-font-' + size);
+  document.querySelectorAll('[data-p5-font]').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.p5Font === size));
+  });
+}
 function updateSoundUI() {
   document.querySelectorAll('[data-sound]').forEach(btn => {
     const active = (btn.dataset.sound === 'on') === AppState.soundEnabled;
@@ -744,6 +776,7 @@ function initApp() {
   document.getElementById('tab-part5').textContent = `Part 5 文法 (${allP5.length}問)`;
   updateSpeedUI();
   updateSoundUI();
+  updatePart5FontUI();
   switchSection('vocab');
 }
 
