@@ -116,25 +116,46 @@ const VocabApp = {
     document.getElementById('grammar-exp').classList.add('hidden');
     AppState.currentExampleText = q.exEn;
 
-    // 正解を含む4つの日本語訳が重複しないように選ぶ。
-    const normalizeMeaning = meaning => String(meaning).trim().replace(/\s+/g, ' ');
-    const usedMeanings = new Set([normalizeMeaning(q.meaning)]);
-    const others = allWords.filter(w => w.word !== q.word && typeof w.meaning === 'string')
-      .map(w => w.meaning).sort(() => Math.random() - 0.5);
+    // 品詞が共通する単語から、連続3文字以上重ならない日本語訳を選ぶ。
+    // 「名詞/動詞」のような複数品詞は、1つ以上共通すれば対象とする。
+    const splitPos = pos => String(pos || '').split(/[\/／、,・\s]+/).filter(Boolean);
+    const correctPos = splitPos(q.pos);
+    const normalizeMeaning = meaning => String(meaning || '').replace(/[\s\p{P}\p{S}]/gu, '');
+    const hasOverlap = (a, b) => {
+      const x = normalizeMeaning(a);
+      const y = normalizeMeaning(b);
+      if (x === y) return true;
+      for (let i = 0; i <= x.length - 3; i++) {
+        if (y.includes(x.slice(i, i + 3))) return true;
+      }
+      return false;
+    };
+    const others = allWords.filter(w =>
+      w.word !== q.word &&
+      typeof w.meaning === 'string' &&
+      splitPos(w.pos).some(pos => correctPos.includes(pos))
+    );
+    // Fisher-Yates shuffle
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
     const choices = [q.meaning];
-    for (const meaning of others) {
-      const key = normalizeMeaning(meaning);
-      if (!key || usedMeanings.has(key)) continue;
-      usedMeanings.add(key);
-      choices.push(meaning);
+    for (const candidate of others) {
+      if (!normalizeMeaning(candidate.meaning)) continue;
+      if (choices.some(meaning => hasOverlap(meaning, candidate.meaning))) continue;
+      choices.push(candidate.meaning);
       if (choices.length === 4) break;
     }
     if (choices.length < 4) {
-      alert('異なる日本語訳が不足しているため、4択を作れません。');
+      alert('同じ品詞で、日本語訳が連続3文字以上重複しない選択肢が不足しています。');
       backToHome();
       return;
     }
-    choices.sort(() => Math.random() - 0.5);
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
 
     const container = document.getElementById('choices-container');
     container.innerHTML = '';
