@@ -407,6 +407,8 @@
   #quiz-screen.p5-font-large #choices-container .choice-btn { font-size:1.12rem; line-height:1.4; }
   #quiz-screen.p5-font-xlarge #p5-sentence { font-size:1.42rem; line-height:1.55; overflow-wrap:break-word; }
   #quiz-screen.p5-font-xlarge #choices-container .choice-btn { font-size:1.32rem; line-height:1.45; }
+  .vocab-streak { margin:6px 0 9px; padding:7px 10px; background:#eff6ff; color:#1e40af; border-radius:8px; font-size:.82rem; text-align:center; font-weight:600; }
+  #quiz-screen:has(#part5-question-area:not(.hidden)) #vocab-streak { display:none; }
   .hidden { display: none; }
     .dance-stage { display:flex; justify-content:center; align-items:end; gap:3px; height:150px; overflow:hidden; margin:8px 0; }
     .dance-character { width:31%; max-width:145px; height:138px; object-fit:contain; object-position:center bottom; transform-origin:center bottom; }
@@ -537,7 +539,8 @@
       <div class="sentence-box" id="p5-sentence"></div>
     </div>
 
-    <div class="choices" id="choices-container"></div>
+      <div id="vocab-streak" class="vocab-streak hidden" role="status" aria-live="polite"></div>
+      <div class="choices" id="choices-container"></div>
 
     <div class="feedback" id="feedback-box">
       <div class="example-en" id="example-en-row" title="タップして例文を読み上げ">

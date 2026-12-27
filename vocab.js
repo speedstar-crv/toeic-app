@@ -7,6 +7,7 @@ const VocabApp = {
   questions: [],
   currentIndex: 0,
   score: 0,
+  skippedCount: 0,
 
   getAllWords() {
     const combined = [];
@@ -93,6 +94,7 @@ const VocabApp = {
     this.questions = pool.slice(0, 10);
     this.currentIndex = 0;
     this.score = 0;
+    this.skippedCount = 0;
 
     document.getElementById('tab-bar').classList.add('hidden');
     document.getElementById('vocab-start-screen').classList.add('hidden');
@@ -116,6 +118,7 @@ const VocabApp = {
     document.getElementById('quiz-screen').classList.remove('answered');
     document.getElementById('grammar-exp').classList.add('hidden');
     AppState.currentExampleText = q.exEn;
+    this.updateStreakUI(q);
 
     // 共通品詞から誤答を選び、日本語訳の連続3文字以上の一致を防ぐ。
     const posParts = pos => String(pos || '').split(/[\/／、,・\s]+/).filter(Boolean);
@@ -141,9 +144,21 @@ const VocabApp = {
       choices.push(w.meaning);
       if (choices.length === 4) break;
     }
-    if (choices.length < 4) {
-      alert('同じ品詞で日本語訳が3文字以上重複しない選択肢が不足しています。');
-      backToHome();
+    // 誤答が0個の場合は採点せず、演習を中断しない。
+    if (choices.length === 1) {
+      this.skippedCount++;
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+      const info = document.createElement('div');
+      info.className = 'choice-btn';
+      info.textContent = `正解：${q.meaning}（誤答候補不足のため採点対象外）`;
+      container.appendChild(info);
+      document.getElementById('quiz-screen').classList.add('answered');
+      document.getElementById('feedback-box').style.display = 'block';
+      document.getElementById('example-en').textContent = q.exEn;
+      document.getElementById('example-ja').textContent = q.exJa;
+      document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
+      updateSpeedUI();
       return;
     }
     for (let i = choices.length - 1; i > 0; i--) {
@@ -164,6 +179,21 @@ const VocabApp = {
     speakText(q.word);
   },
 
+  updateStreakUI(q, message = '') {
+    const el = document.getElementById('vocab-streak');
+    if (!el) return;
+    if (this.weakWords.includes(q.word)) {
+      const count = Math.max(0, Math.min(2, Number(this.correctStreaks[q.word]) || 0));
+      el.textContent = message || `苦手克服まで：連続正解 ${count}/3回`;
+      el.classList.remove('hidden');
+    } else if (message) {
+      el.textContent = message;
+      el.classList.remove('hidden');
+    } else {
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+  },
   handleAnswer(selectedBtn, isCorrect, q) {
     const buttons = document.querySelectorAll('.choice-btn');
     buttons.forEach(btn => {
@@ -171,6 +201,7 @@ const VocabApp = {
       if (btn.textContent === q.meaning) btn.classList.add('correct');
     });
 
+    const wasWeak = this.weakWords.includes(q.word);
     if (isCorrect) {
       this.score++;
       if (!this.masteredWords.includes(q.word)) this.masteredWords.push(q.word);
@@ -191,6 +222,7 @@ const VocabApp = {
     localStorage.setItem('toeic_weak_words', JSON.stringify(this.weakWords));
     localStorage.setItem('toeic_mastered_words', JSON.stringify(this.masteredWords));
     localStorage.setItem('toeic_vocab_correct_streaks', JSON.stringify(this.correctStreaks));
+    this.updateStreakUI(q, isCorrect && !this.weakWords.includes(q.word) && this.masteredWords.includes(q.word) && !Object.prototype.hasOwnProperty.call(this.correctStreaks,q.word) ? (wasWeak ? '苦手克服！3回連続正解' : '') : '');
     AppState.currentExampleText = q.exEn;
     document.getElementById('example-en').textContent = q.exEn;
     document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
@@ -205,7 +237,7 @@ const VocabApp = {
     if (this.currentIndex < this.questions.length) {
       this.renderQuestion();
     } else {
-      showResultScreen(this.score, this.questions.length);
+      showResultScreen(this.score, this.questions.length - this.skippedCount);
     }
   },
 
