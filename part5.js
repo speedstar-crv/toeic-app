@@ -3,6 +3,7 @@
 const Part5App = {
   weakP5: JSON.parse(localStorage.getItem('toeic_weak_p5') || '[]'),
   masteredP5: JSON.parse(localStorage.getItem('toeic_mastered_p5') || '[]'),
+  correctStreaksP5: JSON.parse(localStorage.getItem('toeic_part5_correct_streaks') || '{}'),
   questions: [],
   currentIndex: 0,
   score: 0,
@@ -142,14 +143,24 @@ const Part5App = {
 
     if (isCorrect) {
       this.score++;
-      this.weakP5 = this.weakP5.filter(id => id !== q.id);
       if (!this.masteredP5.includes(q.id)) this.masteredP5.push(q.id);
+      if (this.weakP5.includes(q.id)) {
+        const count = Math.min(3, (Number(this.correctStreaksP5[q.id]) || 0) + 1);
+        if (count >= 3) {
+          this.weakP5 = this.weakP5.filter(id => id !== q.id);
+          delete this.correctStreaksP5[q.id];
+        } else {
+          this.correctStreaksP5[q.id] = count;
+        }
+      }
     } else {
       selectedBtn.classList.add('wrong');
       if (!this.weakP5.includes(q.id)) this.weakP5.push(q.id);
+      this.correctStreaksP5[q.id] = 0;
     }
     localStorage.setItem('toeic_weak_p5', JSON.stringify(this.weakP5));
     localStorage.setItem('toeic_mastered_p5', JSON.stringify(this.masteredP5));
+    localStorage.setItem('toeic_part5_correct_streaks', JSON.stringify(this.correctStreaksP5));
 
     const completedSentence = q.sentence.replace('-------', `[ ${q.answer} ]`);
     const cleanSentence = q.sentence.replace('-------', q.answer);
@@ -225,7 +236,8 @@ const Part5App = {
       type: 'toeic_part5_progress',
       updatedAt: new Date().toISOString(),
       masteredP5: this.masteredP5,
-      weakP5: this.weakP5
+      weakP5: this.weakP5,
+      correctStreaksP5: this.correctStreaksP5
     };
     downloadJsonFile(payload, 'part5_progress.json');
     showToast('✅ 文法の正誤記録（part5_progress.json）を保存しました');
@@ -244,8 +256,15 @@ const Part5App = {
         }
         this.masteredP5 = Array.isArray(data.masteredP5) ? Array.from(new Set(data.masteredP5)) : [];
         this.weakP5 = Array.from(new Set(data.weakP5));
+        // 旧形式のバックアップは連続正解0回として読み込む。
+        const imported = data.correctStreaksP5 && typeof data.correctStreaksP5 === 'object' && !Array.isArray(data.correctStreaksP5) ? data.correctStreaksP5 : {};
+        this.correctStreaksP5 = {};
+        for (const id of this.weakP5) {
+          this.correctStreaksP5[id] = Math.max(0, Math.min(2, Math.floor(Number(imported[id]) || 0)));
+        }
         localStorage.setItem('toeic_mastered_p5', JSON.stringify(this.masteredP5));
         localStorage.setItem('toeic_weak_p5', JSON.stringify(this.weakP5));
+        localStorage.setItem('toeic_part5_correct_streaks', JSON.stringify(this.correctStreaksP5));
         this.updateStats();
         showToast(`✅ 文法記録を読み込みました（習得: ${this.masteredP5.length}問 / 苦手: ${this.weakP5.length}問）`);
       } catch (err) {
