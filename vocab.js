@@ -3,6 +3,7 @@
 const VocabApp = {
   weakWords: JSON.parse(localStorage.getItem('toeic_weak_words') || '[]'),
   masteredWords: JSON.parse(localStorage.getItem('toeic_mastered_words') || '[]'),
+  correctStreaks: JSON.parse(localStorage.getItem('toeic_vocab_correct_streaks') || '{}'),
   questions: [],
   currentIndex: 0,
   score: 0,
@@ -116,39 +117,32 @@ const VocabApp = {
     document.getElementById('grammar-exp').classList.add('hidden');
     AppState.currentExampleText = q.exEn;
 
-    // 品詞が共通する単語から、連続3文字以上重ならない日本語訳を選ぶ。
-    // 「名詞/動詞」のような複数品詞は、1つ以上共通すれば対象とする。
-    const splitPos = pos => String(pos || '').split(/[\/／、,・\s]+/).filter(Boolean);
-    const correctPos = splitPos(q.pos);
-    const normalizeMeaning = meaning => String(meaning || '').replace(/[\s\p{P}\p{S}]/gu, '');
-    const hasOverlap = (a, b) => {
-      const x = normalizeMeaning(a);
-      const y = normalizeMeaning(b);
+    // 共通品詞から誤答を選び、日本語訳の連続3文字以上の一致を防ぐ。
+    const posParts = pos => String(pos || '').split(/[\/／、,・\s]+/).filter(Boolean);
+    const pos = posParts(q.pos);
+    const normalize = value => String(value || '').replace(/[\s\p{P}\p{S}]/gu, '');
+    const overlaps = (a, b) => {
+      const x = normalize(a), y = normalize(b);
       if (x === y) return true;
       for (let i = 0; i <= x.length - 3; i++) {
         if (y.includes(x.slice(i, i + 3))) return true;
       }
       return false;
     };
-    const others = allWords.filter(w =>
-      w.word !== q.word &&
-      typeof w.meaning === 'string' &&
-      splitPos(w.pos).some(pos => correctPos.includes(pos))
-    );
-    // Fisher-Yates shuffle
+    const others = allWords.filter(w => w.word !== q.word &&
+      typeof w.meaning === 'string' && posParts(w.pos).some(p => pos.includes(p)));
     for (let i = others.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [others[i], others[j]] = [others[j], others[i]];
     }
     const choices = [q.meaning];
-    for (const candidate of others) {
-      if (!normalizeMeaning(candidate.meaning)) continue;
-      if (choices.some(meaning => hasOverlap(meaning, candidate.meaning))) continue;
-      choices.push(candidate.meaning);
+    for (const w of others) {
+      if (!normalize(w.meaning) || choices.some(c => overlaps(c, w.meaning))) continue;
+      choices.push(w.meaning);
       if (choices.length === 4) break;
     }
     if (choices.length < 4) {
-      alert('同じ品詞で、日本語訳が連続3文字以上重複しない選択肢が不足しています。');
+      alert('同じ品詞で日本語訳が3文字以上重複しない選択肢が不足しています。');
       backToHome();
       return;
     }
@@ -179,15 +173,24 @@ const VocabApp = {
 
     if (isCorrect) {
       this.score++;
-      this.weakWords = this.weakWords.filter(w => w !== q.word);
       if (!this.masteredWords.includes(q.word)) this.masteredWords.push(q.word);
+      if (this.weakWords.includes(q.word)) {
+        const count = Math.min(3, (Number(this.correctStreaks[q.word]) || 0) + 1);
+        if (count >= 3) {
+          this.weakWords = this.weakWords.filter(w => w !== q.word);
+          delete this.correctStreaks[q.word];
+        } else {
+          this.correctStreaks[q.word] = count;
+        }
+      }
     } else {
       selectedBtn.classList.add('wrong');
       if (!this.weakWords.includes(q.word)) this.weakWords.push(q.word);
+      this.correctStreaks[q.word] = 0;
     }
     localStorage.setItem('toeic_weak_words', JSON.stringify(this.weakWords));
     localStorage.setItem('toeic_mastered_words', JSON.stringify(this.masteredWords));
-
+    localStorage.setItem('toeic_vocab_correct_streaks', JSON.stringify(this.correctStreaks));
     AppState.currentExampleText = q.exEn;
     document.getElementById('example-en').textContent = q.exEn;
     document.getElementById('example-en-row').onclick = () => speakText(q.exEn);
@@ -216,7 +219,8 @@ const VocabApp = {
       type: 'toeic_vocab_progress',
       updatedAt: new Date().toISOString(),
       masteredWords: this.masteredWords,
-      weakWords: this.weakWords
+      weakWords: this.weakWords,
+      correctStreaks: this.correctStreaks
     };
     downloadJsonFile(payload, 'vocab_progress.json');
     showToast('✅ 単語の正誤記録（vocab_progress.json）を保存しました');
@@ -235,8 +239,15 @@ const VocabApp = {
         }
         this.masteredWords = Array.from(new Set(data.masteredWords));
         this.weakWords = Array.from(new Set(data.weakWords));
+        // 古いバックアップには連続正解回数がないため0回として復元。
+        const imported = data.correctStreaks && typeof data.correctStreaks === 'object' && !Array.isArray(data.correctStreaks) ? data.correctStreaks : {};
+        this.correctStreaks = {};
+        for (const word of this.weakWords) {
+          this.correctStreaks[word] = Math.max(0, Math.min(2, Math.floor(Number(imported[word]) || 0)));
+        }
         localStorage.setItem('toeic_mastered_words', JSON.stringify(this.masteredWords));
         localStorage.setItem('toeic_weak_words', JSON.stringify(this.weakWords));
+        localStorage.setItem('toeic_vocab_correct_streaks', JSON.stringify(this.correctStreaks));
         this.updateStats();
         showToast(`✅ 単語記録を読み込みました（習得: ${this.masteredWords.length}語 / 苦手: ${this.weakWords.length}語）`);
       } catch (err) {
